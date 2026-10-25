@@ -172,6 +172,12 @@ body.recolhido .mesa { padding-top: 56px; }
 .rot.passou { fill: var(--passou); }
 .rot.falta { fill: var(--falta); }
 .selo-ok { fill: var(--ok); }
+.estudo text { font-family: var(--f-ui); pointer-events: none; fill: var(--tinta); }
+.estudo-nome { font-size: 2.5px; font-weight: 600; opacity: .85; }
+.estudo-cifra { font-size: 3px; font-weight: 800; font-family: var(--f-titulo) !important; }
+.estudo-int { font-size: 2.2px; font-weight: 600; opacity: .8; }
+body.visualizar:not(.vis-estudo) .estudo { display: none; }
+.sel-trecho rect { fill: color-mix(in srgb, var(--acento) 14%, transparent); stroke: var(--acento); stroke-width: 0.35; stroke-dasharray: 1.2 0.8; pointer-events: none; }
 .selo-ok-tx { fill: none; stroke: var(--ok-tx); }
 .tinta path { fill: none; stroke: var(--traco); stroke-width: 2.4px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .tinta path.erro { stroke: var(--erro); transition: opacity .6s; opacity: .25; }
@@ -372,6 +378,7 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
       <button id="bVisMais" class="ic" data-icone="zoomMais" aria-label="Aumentar zoom" title="Aumentar zoom"></button>
       <span class="sep" aria-hidden="true"></span>
       <label class="chave"><input type="checkbox" id="cVisAnot"> Mostrar anotações</label>
+      <label class="chave"><input type="checkbox" id="cVisEstudo"> Nomes das notas (estudo)</label>
     </div>
     <div class="linha-icones">
     <div class="grupo" role="group" aria-label="Ferramenta">
@@ -398,6 +405,7 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
     <span class="esp-barra"></span>
     <div class="grupo">
       <button id="bBiblio" class="ic" data-icone="biblioteca" aria-label="Biblioteca de símbolos" title="Biblioteca de símbolos" aria-pressed="false" aria-controls="biblio"></button>
+      <button id="bEstudo" class="ic" data-icone="estudo" aria-label="Estudo: nome das notas e cifra dos acordes" title="Estudo: nome das notas embaixo e cifra dos acordes em cima" aria-pressed="false"></button>
       <button id="bGuia" class="ic" data-icone="guia" aria-label="Guia: como desenhar" title="Guia: como desenhar" aria-pressed="false" aria-controls="guia"></button>
       <button id="bRecolher" class="ic" data-icone="recolher" aria-label="Recolher as barras" title="Recolher as barras"></button>
       <button id="bTema" class="ic" data-icone="lua" aria-label="Folha escura" title="Folha escura"></button>
@@ -408,6 +416,19 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
 
   <p id="status" class="status" aria-live="polite">Desenhe as notas com a S Pen. Um risco vertical na pauta fecha o compasso.</p>
 
+  <div id="barraSel" class="barra-anot" hidden>
+    <span id="selTxt">Compasso</span>
+    <div class="grupo" role="group" aria-label="Copiar e colar">
+      <button id="sCopiar" class="ic" data-icone="copiar" aria-label="Copiar" title="Copiar"></button>
+      <button id="sColar" class="ic" data-icone="colar" aria-label="Colar aqui" title="Colar aqui (troca o que está neste trecho)"></button>
+      <button id="sRepetir" class="ic" data-icone="repetir" aria-label="Repetir logo depois" title="Repetir logo depois"></button>
+    </div>
+    <div class="grupo" role="group" aria-label="Seleção">
+      <button id="sLinha" class="ic" data-icone="linhaToda" aria-label="Linha inteira" title="Selecionar a linha inteira" aria-pressed="false"></button>
+      <button id="sApagar" class="ic" data-icone="limpar" aria-label="Apagar as notas do trecho" title="Apagar as notas do trecho"></button>
+      <button id="sFechar" class="ic" data-icone="fechar" aria-label="Tirar a seleção" title="Tirar a seleção"></button>
+    </div>
+  </div>
   <div id="barraAnot" class="barra-anot" hidden>
     <span>Anotação</span>
     <div class="grupo" role="group" aria-label="Cor" id="anotCores"></div>
@@ -625,6 +646,11 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
     sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     lua: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
     fechar: '<path d="M18 6 6 18M6 6l12 12"/>',
+    estudo: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+    copiar: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
+    colar: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 11h6M9 15h4"/>',
+    repetir: '<rect x="2" y="7" width="8" height="10" rx="1"/><rect x="14" y="7" width="8" height="10" rx="1" stroke-dasharray="2 1.5"/><path d="M10.5 12h3M12 10.5l1.5 1.5-1.5 1.5"/>',
+    linhaToda: '<path d="M3 7h18M3 11h18M3 15h18"/><path d="M2 5v12M22 5v12"/>',
     voltar: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
     ponteiro: '<path d="M4.04 4.04a.5.5 0 0 1 .64-.62l15.5 5.95a.5.5 0 0 1-.04.95l-6.35 1.6a2 2 0 0 0-1.42 1.42l-1.6 6.35a.5.5 0 0 1-.95.04Z"/>',
     caneta: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
@@ -778,6 +804,8 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
   const camCab = mk('g', {}, svg);
   const camNotas = mk('g', {}, svg);
   const camComp = mk('g', {}, svg);   // números e conferência dos compassos (sempre refeitos)
+  const camEstudo = mk('g', { class: 'estudo' }, svg);   // modo Estudo: nome das notas embaixo e cifra dos acordes em cima
+  const camSel = mk('g', { class: 'sel-trecho' }, svg); // compasso ou linha selecionada (copiar/colar)
   const camAnot = mk('g', { class: 'anotacoes' }, svg);
   const camPrevia = mk('g', { class: 'previa' }, svg);
   const camTinta = mk('g', { class: 'tinta' }, svg);
@@ -1017,7 +1045,7 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
     const xs = de(l).filter(i => BARRA.has(i.tipo)).map(i => i.x).sort((a, b) => a - b);
     return [L ? L.inicio : INICIO, ...xs, X1];
   }
-  function compassoDe(x, l = LIN) { const lm = limites(l); for (let i = 0; i < lm.length - 1; i++) if (x > lm[i] && x <= lm[i + 1]) return [lm[i], lm[i + 1], i]; return [lm[0], lm[1], 0]; }
+  function compassoDe(x, l = LIN, de = itensDe) { const lm = limites(l, de); for (let i = 0; i < lm.length - 1; i++) if (x > lm[i] && x <= lm[i + 1]) return [lm[i], lm[i + 1], i]; return [lm[0], lm[1], 0]; }
   // Compassos de toda a música, numerados em sequência (a sobra vazia no fim de uma linha não conta)
   function segmentos(de = itensDe) {
     const m = M(), res = []; let numero = 0;
@@ -1040,15 +1068,15 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
     const pontuada = (mesmaPauta || itensDe(n.l, n.p)).some(p => p.tipo === 'ponto' && p.x > n.x && p.x - n.x <= 3 * SP && (PAUSA.has(n.tipo) || cabecas(n).some(s => Math.abs(p.s - s) <= 1.5)));
     return pontuada ? v * 1.5 : v;
   }
-  function nomeNota(n, s = n.s) {
+  function nomeNota(n, s = n.s, de = itensDe) {
     const m = M(), l = n.l ?? LIN, p = n.p ?? PAU, cl = claveDe(l, p);
     const idx = cl.l + s, L = ((idx % 7) + 7) % 7;
     const acid = tomDe(m.tom)[2];
     let ac = '';
     if (acid > 0 && ORDEM_SUST.slice(0, acid).includes(L)) ac = '♯';
     if (acid < 0 && ORDEM_BEM.slice(0, -acid).includes(L)) ac = '♭';
-    const [a] = compassoDe(n.x, l);
-    const ants = itensDe(l, p).filter(i => ACID.has(i.tipo) && i.s === s && i.x < n.x && i.x > a).sort((q, r) => q.x - r.x);
+    const [a] = compassoDe(n.x, l, de);
+    const ants = de(l, p).filter(i => ACID.has(i.tipo) && i.s === s && i.x < n.x && i.x > a).sort((q, r) => q.x - r.x);
     if (ants.length) ac = { sustenido: '♯', bemol: '♭', bequadro: '' }[ants[ants.length - 1].tipo];
     return LETRAS[L] + ac;
   }
@@ -1069,14 +1097,14 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
     [[0, 2, 4, 7], '(add9)'], [[0, 2, 3, 7], 'm(add9)'], [[0, 2, 4, 7, 10], '7(9)'], [[0, 3, 6], '°'], [[0, 3, 6, 9], '°'], [[0, 4, 8], '+'],
     [[0, 4, 10], '7'], [[0, 3, 10], 'm7'], [[0, 4, 11], '7M']
   ];
-  function alturaDe(n, s) {
+  function alturaDe(n, s, de = itensDe) {
     const cl = claveDe(n.l ?? LIN, n.p ?? PAU);
-    const L = (((cl.l + s) % 7) + 7) % 7, nm = nomeNota(n, s);
+    const L = (((cl.l + s) % 7) + 7) % 7, nm = nomeNota(n, s, de);
     const ac = nm.endsWith('♯') ? 1 : nm.endsWith('♭') ? -1 : 0;
     return { pc: (SEMI[L] + ac + 12) % 12, cifra: LET_EN[L] + (ac === 1 ? '#' : ac === -1 ? 'b' : '') };
   }
-  function nomeAcorde(n) {
-    const hs = [...cabecas(n)].sort((a, b) => a - b).map(s => alturaDe(n, s));
+  function nomeAcorde(n, de = itensDe) {
+    const hs = [...cabecas(n)].sort((a, b) => a - b).map(s => alturaDe(n, s, de));
     const pcs = [...new Set(hs.map(h => h.pc))];
     if (pcs.length < 3) return '';
     const baixo = hs[0], nomePc = pc => hs.find(h => h.pc === pc).cifra;
@@ -1139,6 +1167,54 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
         } else mk('text', { class: op[3], x: op[1], y: op[2], 'text-anchor': 'middle' }, gl).textContent = op[4];
       }
       COMP_LINHAS.set(l, { sig, g: gl });
+    }
+  }
+
+  // ---------- Modo Estudo ----------
+  // Nota sozinha: o nome (Dó, Ré, Fá♯...) numa linha embaixo da pauta, todos na mesma altura.
+  // Acorde: nada embaixo; a cifra (C, G7, Am/C) numa linha em cima. Intervalo de 2 notas sem cifra: os dois nomes em cima.
+  // Liga e desliga no botão Estudo (e em Visualizar, "Nomes das notas"). Só refaz a linha que mudou.
+  const ESTUDO_LINHAS = new Map();   // linha → { sig, g }
+  function indiceItens() {
+    const idx = new Map();
+    const por = (k, n) => { let a = idx.get(k); if (!a) idx.set(k, a = []); a.push(n); };
+    for (const n of itens()) { por('L' + n.l, n); por(n.l + '|' + n.p, n); }
+    return (l, p) => idx.get(p == null ? 'L' + l : l + '|' + p) || [];
+  }
+  function desenharEstudo() {
+    if (!banco.estudo || !M()) { if (ESTUDO_LINHAS.size) { camEstudo.replaceChildren(); ESTUDO_LINHAS.clear(); } return; }
+    const de = indiceItens(), ops = new Map();
+    M().linhas.forEach((ln, l) => {
+      const L = LAYOUT[l]; if (!L) return;
+      const o = [];
+      ln.pautas.forEach((_, p) => {
+        const topo = L.topos[p], base = topo + 4 * SP, notas = de(l, p).filter(n => NOTA.has(n.tipo));
+        if (!notas.length) return;
+        let baixo = base + 4.4, alto = topo - 2.4;   // a linha dos nomes fica abaixo de tudo (hastes e suplementares)
+        const sozinhas = [], acordes = [];
+        for (const n of notas) {
+          const hs = cabecas(n), min = Math.min(...hs), max = Math.max(...hs), comHaste = n.tipo !== 'semibreve';
+          const fundo = yDe(min, base) + (comHaste && n.dir === 'down' ? 3.5 * SP : 1.2);
+          const teto = yDe(max, base) - (comHaste && n.dir !== 'down' ? 3.5 * SP : 1.2);
+          if (hs.length === 1) { sozinhas.push(n); baixo = Math.max(baixo, fundo + 2.6); }
+          else { acordes.push(n); alto = Math.min(alto, teto - 1.0); }
+        }
+        for (const n of sozinhas) o.push(['n', n.x, +baixo.toFixed(2), nomeNota(n, n.s, de)]);
+        for (const n of acordes) {
+          const cifra = nomeAcorde(n, de);
+          o.push(cifra ? ['c', n.x, +alto.toFixed(2), cifra] : ['i', n.x, +alto.toFixed(2), [...new Set(cabecas(n))].sort((a, b) => a - b).map(sv => nomeNota(n, sv, de)).join('·')]);
+        }
+      });
+      if (o.length) ops.set(l, o);
+    });
+    for (const l of [...ESTUDO_LINHAS.keys()]) if (!ops.has(l)) { ESTUDO_LINHAS.get(l).g.remove(); ESTUDO_LINHAS.delete(l); }
+    for (const [l, o] of ops) {
+      const sig = JSON.stringify(o), ant = ESTUDO_LINHAS.get(l);
+      if (ant && ant.sig === sig) continue;
+      if (ant) ant.g.remove();
+      const g = mk('g', { 'data-estudo-linha': l }, camEstudo);
+      for (const [k, x, y, t] of o) mk('text', { class: k === 'n' ? 'estudo-nome' : k === 'c' ? 'estudo-cifra' : 'estudo-int', x, y, 'text-anchor': 'middle' }, g).textContent = t;
+      ESTUDO_LINHAS.set(l, { sig, g });
     }
   }
 
@@ -1272,6 +1348,7 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
       for (const l of [...LINHAS_DESENHADAS.keys()]) esquecerLinha(l);
       camNotas.replaceChildren(); TIPS.clear(); CAIXAS.clear(); LINHAS_TOQUE.clear();
       camComp.replaceChildren(); COMP_LINHAS.clear();
+      camEstudo.replaceChildren(); ESTUDO_LINHAS.clear();
     }
     camAnot.replaceChildren();
     if (!m) return;
@@ -1312,6 +1389,8 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
     const marcar = (id, cls) => { if (!id) return; for (const e of camNotas.querySelectorAll('.nota[data-id]')) if (e.dataset.id === id) { e.classList.add(cls); break; } };
     marcar(selId, 'sel'); marcar(novaId, 'nova');
     desenharCompassos();
+    desenharEstudo();
+    desenharSelecaoTrecho();
     desenharAnotacoes();
     $('tMusica').textContent = m.titulo;
     if (typeof atualizarAcordesDoTom === 'function') atualizarAcordesDoTom();
@@ -1838,14 +1917,14 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
     const g = alvo && alvo.closest ? (alvo.closest('.anot') || alvo.closest('.nota')) : null;
     if (g && (camAnot.contains(g) || camNotas.contains(g))) {
       const id = g.getAttribute('data-id');
-      selId = id; renderizar();
+      selId = id; tirarSelecaoTrecho(); renderizar();
       const n = M().itens.find(x => x.id === id);
       if (n) avisar(descrever(n).replace(/ criada\.| colocado\./, '') + ' <span>· Delete apaga</span>');
       else avisar('<b>Anotação</b> selecionada. <span>Use Mover para levar a outro lugar; Delete apaga.</span>');
       return;
     }
     if (selId) { selId = null; renderizar(); avisar(DICA_MODO.ponteiro); }
-    rolando = { id: e.pointerId, x: e.clientX, y: e.clientY }; // arrastar no vazio rola a folha
+    rolando = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: Date.now(), ponteiro: true }; // arrastar no vazio rola a folha; toque curto seleciona o compasso
     svg.setPointerCapture(e.pointerId);
   }
   function apagarSelecionado() {
@@ -1857,10 +1936,190 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
     renderizar(); gravar(); avisar('Apagado. Desfazer traz de volta.');
   }
   document.addEventListener('keydown', e => {
+    if (modo === 'ponteiro' && selTrecho && !selId && (e.key === 'Delete' || e.key === 'Backspace') && !(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) { e.preventDefault(); apagarTrecho2(); return; }
     if (modo !== 'ponteiro' || !selId) return;
     if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); apagarSelecionado(); }
   });
+
+
+  // ---------- Copiar, colar e repetir compasso ou linha (Ponteiro) ----------
+  // Com o Ponteiro, tocar num lugar vazio de um compasso seleciona o compasso; "Linha inteira" passa para a linha.
+  // Copiar guarda as notas (com ligaduras e barras de colcheia de dentro); Colar troca o conteúdo do trecho tocado;
+  // Repetir coloca uma cópia logo depois (no compasso seguinte, no espaço livre do fim da linha ou na próxima linha).
+  let selTrecho = null;            // { tipo: 'compasso'|'linha', l, a, b, i }
+  let copiaTrecho = null;          // { tipo, largura, pautas, itens (x relativo ao início) }
+  const ehBarra = n => BARRA.has(n.tipo);
+  function segmentosDaLinha(l) {
+    const lm = limites(l), seg = [];
+    for (let i = 0; i < lm.length - 1; i++) seg.push({ a: lm[i], b: lm[i + 1], i });
+    return seg;
+  }
+  // Itens dentro de [a, b] na linha l (barras de compasso só entram na cópia de linha)
+  function itensDoTrecho(l, a, b, comBarras) {
+    const m = M(), dentro = new Set();
+    for (const n of m.itens) {
+      if (n.l !== l || n.tipo === 'ligadura' || n.tipo === 'viga' || n.x == null) continue;
+      if (ehBarra(n) ? (comBarras && n.x > a - 0.01 && n.x < b + 0.01) : (n.x > a + 0.2 && n.x < b - 0.2)) dentro.add(n.id);
+    }
+    for (const n of m.itens) {
+      if (n.tipo === 'ligadura' && dentro.has(n.a) && dentro.has(n.b)) dentro.add(n.id);
+      if (n.tipo === 'viga' && n.ns.every(id => dentro.has(id))) dentro.add(n.id);
+    }
+    return m.itens.filter(n => dentro.has(n.id));
+  }
+  function textoSel() {
+    if (!selTrecho) return '';
+    if (selTrecho.tipo === 'linha') return `Linha ${selTrecho.l + 1}`;
+    const sg = segmentos().find(g => g.l === selTrecho.l && Math.abs(g.a - selTrecho.a) < 0.01);
+    return sg ? `Compasso ${sg.numero}` : 'Compasso';
+  }
+  function mostrarBarraSel() {
+    const on = !!selTrecho;
+    $('barraSel').hidden = !on;
+    if (!on) return;
+    $('selTxt').textContent = textoSel();
+    $('sLinha').setAttribute('aria-pressed', String(selTrecho.tipo === 'linha'));
+    $('sColar').disabled = !copiaTrecho;
+    $('sColar').title = !copiaTrecho ? 'Colar: copie um compasso ou uma linha primeiro' : copiaTrecho.tipo === 'linha' ? 'Colar a linha copiada aqui (troca a linha inteira)' : 'Colar o compasso copiado aqui (troca o que está neste compasso)';
+  }
+  function desenharSelecaoTrecho() {
+    camSel.replaceChildren();
+    if (!selTrecho || !M()) return;
+    const L = LAYOUT[selTrecho.l]; if (!L) { selTrecho = null; mostrarBarraSel(); return; }
+    const y0 = L.topos[0] - 2.5, y1 = L.topos[L.topos.length - 1] + 4 * SP + 2.5;
+    mk('rect', { x: selTrecho.a, y: y0, width: Math.max(1, selTrecho.b - selTrecho.a), height: y1 - y0, rx: 0.8 }, camSel);
+  }
+  function selecionarTrecho(t) {
+    selTrecho = t; if (t && selId) selId = null;
+    renderizar(); mostrarBarraSel();
+    if (t) avisar(`<b>${textoSel()}</b> selecionado. <span>Copiar, Colar, Repetir logo depois${t.tipo === 'compasso' ? ' ou Linha inteira' : ''}.</span>`);
+  }
+  function tirarSelecaoTrecho() { if (!selTrecho) return; selTrecho = null; camSel.replaceChildren(); mostrarBarraSel(); }
+  function trechoEm(pt) {
+    const [l] = pautaDeY(pt.y), L = LAYOUT[l]; if (!L) return null;
+    const y0 = L.topos[0] - 3, y1 = L.topos[L.topos.length - 1] + 4 * SP + 3;
+    if (pt.y < y0 || pt.y > y1 || pt.x < L.inicio - 0.5 || pt.x > X1) return null;
+    const sg = segmentosDaLinha(l).find(g => pt.x >= g.a && pt.x <= g.b);
+    return sg ? { tipo: 'compasso', l, a: sg.a, b: sg.b, i: sg.i } : null;
+  }
+  function copiarTrecho() {
+    if (!selTrecho) return;
+    const { tipo, l, a, b } = selTrecho, m = M();
+    const lista = itensDoTrecho(l, a, b, tipo === 'linha');
+    copiaTrecho = { tipo, largura: b - a, pautas: m.linhas[l].pautas.slice(), itens: JSON.parse(JSON.stringify(lista)).map(n => (n.x != null ? Object.assign(n, { x: n.x - a }) : n)) };
+    const nN = lista.filter(n => NOTA.has(n.tipo) || PAUSA.has(n.tipo)).length;
+    mostrarBarraSel();
+    avisar(`<b>${textoSel()} copiado</b> (${nN} ${nN === 1 ? 'nota ou pausa' : 'notas e pausas'}). <span>Toque noutro ${tipo === 'linha' ? 'lugar e escolha Linha inteira' : 'compasso'} e use Colar, ou Repetir logo depois.</span>`, 'ok');
+  }
+  // Coloca a cópia em [a, b] da linha l, trocando o que havia. "f" encolhe para caber; "fecha" põe uma barra no fim.
+  function colocarCopia(l, a, b, f, fecha) {
+    const m = M(), cp = copiaTrecho, nPautas = m.linhas[l].pautas.length;
+    const sai = new Set(itensDoTrecho(l, a, b, cp.tipo === 'linha').map(n => n.id));
+    m.itens = m.itens.filter(n => !sai.has(n.id) && !(n.tipo === 'ligadura' && (sai.has(n.a) || sai.has(n.b))));
+    const novo = new Map(cp.itens.map(n => [n.id, novoId()]));
+    for (const n0 of cp.itens) {
+      if ((n0.p || 0) >= nPautas) continue;   // a linha de destino tem menos pautas (ex.: piano → clave de Sol)
+      const n = JSON.parse(JSON.stringify(n0));
+      n.id = novo.get(n0.id); n.l = l;
+      if (n.x != null) n.x = +(a + n.x * f).toFixed(2);
+      if (n.tipo === 'ligadura') { n.a = novo.get(n.a); n.b = novo.get(n.b); }
+      if (n.tipo === 'viga') n.ns = n.ns.map(id => novo.get(id));
+      m.itens.push(n);
+    }
+    if (fecha && a + cp.largura * f < X1 - 1.5) m.itens.push({ id: novoId(), tipo: 'barra', l, p: 0, x: +(a + cp.largura * f).toFixed(2) });
+  }
+  function colarTrecho() {
+    if (!selTrecho || !copiaTrecho) return;
+    let t = selTrecho; const cp = copiaTrecho;
+    if (cp.tipo === 'compasso' && t.tipo === 'linha') { const s0 = segmentosDaLinha(t.l)[0]; t = { tipo: 'compasso', l: t.l, a: s0.a, b: s0.b, i: 0 }; }   // compasso numa linha selecionada: vai no 1º compasso
+    guardarDesfazer();
+    if (cp.tipo === 'linha') {
+      // linha inteira: mesma posição; se o início (clave/armadura) for diferente, desloca
+      const ini = LAYOUT[t.l].inicio;
+      colocarCopia(t.l, ini, X1, 1, false);
+      selTrecho = { tipo: 'linha', l: t.l, a: ini, b: X1 };
+    } else {
+      const largo = t.b - t.a, f = Math.min(1, largo / cp.largura), aberto = Math.abs(t.b - X1) < 0.01 && largo > cp.largura + 1.5;
+      colocarCopia(t.l, t.a, t.b, f, aberto);
+      const sg = segmentosDaLinha(t.l).find(g => Math.abs(g.a - t.a) < 0.01);
+      selTrecho = sg ? { tipo: 'compasso', l: t.l, a: sg.a, b: sg.b, i: sg.i } : null;
+    }
+    renderizar(); gravar(); mostrarBarraSel();
+    avisar(`<b>Colado</b> em ${textoSel() || 'trecho'}. <span>Desfazer volta como estava.</span>`, 'ok');
+  }
+  function repetirTrecho() {
+    if (!selTrecho) return;
+    copiarTrecho();
+    const t = selTrecho, m = M(), cp = copiaTrecho;
+    guardarDesfazer();
+    if (t.tipo === 'linha') {
+      // linha nova logo abaixo, com as mesmas pautas; o que estava embaixo desce uma linha
+      m.linhas.splice(t.l + 1, 0, { pautas: m.linhas[t.l].pautas.slice() });
+      for (const n of m.itens) if (n.l > t.l) n.l++;
+      for (const a of m.anot) if (a.l > t.l) a.l++;
+      renderizar();
+      const L = LAYOUT[t.l + 1];
+      colocarCopia(t.l + 1, L.inicio, X1, 1, false);
+      selTrecho = { tipo: 'linha', l: t.l + 1, a: L.inicio, b: X1 };
+    } else {
+      // procura o primeiro compasso VAZIO depois deste (nunca escreve por cima de notas; para trocar, use Colar)
+      const vazioEm = (l, desde) => {
+        for (const g of segmentosDaLinha(l)) {
+          if (g.i < desde || itensDoTrecho(l, g.a, g.b, false).length) continue;
+          const aberto = Math.abs(g.b - X1) < 0.01;
+          if (!aberto) return { l, a: g.a, b: g.b, f: Math.min(1, (g.b - g.a) / cp.largura), fecha: false };
+          if (g.b - g.a >= cp.largura * 0.75 || g.i === 0) return { l, a: g.a, b: g.b, f: Math.min(1, (g.b - g.a - 1.5) / cp.largura), fecha: true };
+        }
+        return null;
+      };
+      let alvo = vazioEm(t.l, t.i + 1);
+      for (let l = t.l + 1; !alvo; l++) {
+        // não cabe nesta linha: vai para a próxima com espaço (cria a linha se precisar)
+        if (l >= m.linhas.length) { m.linhas.push({ pautas: m.linhas[t.l].pautas.slice() }); renderizar(); }
+        alvo = vazioEm(l, 0);
+        if (l > t.l + 200) break;
+      }
+      if (!alvo) return;
+      colocarCopia(alvo.l, alvo.a, alvo.b, alvo.f, alvo.fecha);
+      renderizar();
+      const sg = segmentosDaLinha(alvo.l).find(g => Math.abs(g.a - alvo.a) < 0.01);
+      selTrecho = sg ? { tipo: 'compasso', l: alvo.l, a: sg.a, b: sg.b, i: sg.i } : null;
+    }
+    renderizar(); gravar(); mostrarBarraSel();
+    avisar(`<b>Repetido</b>: ${textoSel()}. <span>Toque em Repetir de novo para continuar repetindo; Desfazer volta.</span>`, 'ok');
+    const L = selTrecho && LAYOUT[selTrecho.l]; if (L && typeof rolarAte === 'function') rolarAte(L.y0 + L.alto);
+  }
+  function apagarTrecho2() {
+    if (!selTrecho) return;
+    const t = selTrecho, sai = new Set(itensDoTrecho(t.l, t.a, t.b, false).map(n => n.id));
+    if (!sai.size) { avisar('Este trecho já está vazio.'); return; }
+    guardarDesfazer();
+    M().itens = M().itens.filter(n => !sai.has(n.id) && !(n.tipo === 'ligadura' && (sai.has(n.a) || sai.has(n.b))));
+    renderizar(); gravar(); avisar(`<b>${textoSel()}</b> apagado. Desfazer traz de volta.`);
+  }
+  $('sCopiar').onclick = copiarTrecho;
+  $('sColar').onclick = colarTrecho;
+  $('sRepetir').onclick = repetirTrecho;
+  $('sApagar').onclick = apagarTrecho2;
+  $('sFechar').onclick = () => { tirarSelecaoTrecho(); avisar(DICA_MODO.ponteiro); };
+  $('sLinha').onclick = () => {
+    if (!selTrecho) return;
+    const L = LAYOUT[selTrecho.l];
+    if (selTrecho.tipo === 'linha') { const sg = segmentosDaLinha(selTrecho.l)[0]; selecionarTrecho({ tipo: 'compasso', l: selTrecho.l, a: sg.a, b: sg.b, i: 0 }); }
+    else selecionarTrecho({ tipo: 'linha', l: selTrecho.l, a: L.inicio, b: X1 });
+  };
+
+  // ---------- Botão Estudo ----------
+  function aplicarEstudo(on) {
+    banco.estudo = !!on; gravar();
+    $('bEstudo').setAttribute('aria-pressed', String(!!on));
+    $('cVisEstudo').checked = !!on;
+    document.body.classList.toggle('vis-estudo', !!on);
+    renderizar();
+  }
+  $('bEstudo').onclick = () => { aplicarEstudo(!banco.estudo); avisar(banco.estudo ? '<b>Estudo ligado:</b> nome das notas embaixo e cifra dos acordes em cima. <span>Em Visualizar, escolha se sai no PDF.</span>' : 'Estudo desligado.'); };
+  $('cVisEstudo').onchange = () => aplicarEstudo($('cVisEstudo').checked);
 
   // ---------- Mover o que já está na pauta (símbolos e anotações) ----------
   let movendo = null;
@@ -1991,7 +2250,15 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
     if (toques.has(e.pointerId)) { toques.delete(e.pointerId); if (toques.size < 2) { if (pinca) gravar(); pinca = null; } return; }
     if (e.pointerType === 'pen') canetaNaTela = false;
     if (apagando && apagando.id === e.pointerId) { apagando = null; cursorBorracha(null); return; }
-    if (rolando && rolando.id === e.pointerId) { rolando = null; return; }
+    if (rolando && rolando.id === e.pointerId) {
+      const r = rolando; rolando = null;
+      if (r.ponteiro && e.type !== 'pointercancel' && Math.hypot(e.clientX - r.x0, e.clientY - r.y0) < 8 && Date.now() - r.t0 < 600) {
+        const t = trechoEm(ptSvg(e));
+        if (t) selecionarTrecho(selTrecho && selTrecho.tipo === 'linha' && selTrecho.l === t.l ? { tipo: 'linha', l: t.l, a: LAYOUT[t.l].inicio, b: X1 } : t);
+        else if (selTrecho) { tirarSelecaoTrecho(); avisar(DICA_MODO.ponteiro); }
+      }
+      return;
+    }
     if (movendo && movendo.id === e.pointerId) { const mv = movendo; movendo = null; if (mv.salvo) { gravar(); avisar('Movido. Desfazer volta para onde estava.'); } return; }
     if (!atual || atual.id !== e.pointerId) return;
     const t = atual; atual = null;
@@ -2586,7 +2853,7 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
   // ---------- Barra de ferramentas ----------
   const MODOS = { ponteiro: 'bPonteiro', caneta: 'bCaneta', mover: 'bMover', anotar: 'bAnotar', borracha: 'bBorracha' };
   const DICA_MODO = {
-    ponteiro: 'Ponteiro: toque num símbolo para ver o que é; arraste a folha para rolar. Nada é desenhado.',
+    ponteiro: 'Ponteiro: toque num símbolo para ver o que é; toque num espaço vazio do compasso para copiar, colar ou repetir; arraste a folha para rolar.',
     caneta: 'Desenhe sobre a pauta.',
     mover: 'Toque num símbolo ou numa anotação e arraste para o lugar certo.',
     anotar: 'Escolha a cor e escreva fora (ou em cima) da partitura. Anotações não viram notas.',
@@ -2599,6 +2866,7 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
     folha.classList.toggle('mover', m === 'mover');
     folha.classList.toggle('ponteiro', m === 'ponteiro');
     if (m !== 'ponteiro' && selId) { selId = null; renderizar(); }
+    if (m !== 'ponteiro') tirarSelecaoTrecho();
     $('barraAnot').hidden = m !== 'anotar';
     finalizar(); confirmarTexto();
     avisar(DICA_MODO[m]);
@@ -2864,6 +3132,7 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
   $('bVisMais').onclick = () => { aplicarZoom(zoom + 0.25); gravar(); };
   const cVisAnot = $('cVisAnot');
   cVisAnot.checked = !!banco.visAnot; document.body.classList.toggle('vis-anot', cVisAnot.checked);
+  $('bEstudo').setAttribute('aria-pressed', String(!!banco.estudo)); $('cVisEstudo').checked = !!banco.estudo; document.body.classList.toggle('vis-estudo', !!banco.estudo);
   cVisAnot.onchange = () => { banco.visAnot = cVisAnot.checked; document.body.classList.toggle('vis-anot', cVisAnot.checked); gravar(); };
   $('lFechar').onclick = () => { janLista.hidden = true; };
   $('lNova').onclick = () => abrirFicha('nova');

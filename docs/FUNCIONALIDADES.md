@@ -37,6 +37,8 @@ Papéis: **Editor** (cadastra e organiza) e **Músico** (usa). O que vale só pa
 - Ficha da música (formação Sol/Fá/Dó/piano, tom, compasso, unidade, andamento), nome das notas e cifra dos acordes, conferência do compasso (✓ / falta / passou).
 - Linhas (+)/(−), páginas A4 automáticas, clave por linha, sistema de piano.
 - Ferramentas: Ponteiro, Caneta, Mover, Anotar, Borracha que varre (um Desfazer devolve o risco), Ajustar espaçamento, Desfazer, Biblioteca (favoritos, recentes, acordes prontos), Ensinar meu desenho, Editar/Visualizar, tela cheia, sol/lua da folha.
+- **Estudo** (botão etiqueta; em Visualizar, "Nomes das notas"): nota sozinha mostra o nome embaixo, todos na mesma linha (Fá♯ pela armadura e pelos acidentes do compasso); acorde mostra só a cifra em cima (C, G7, F♯°, Am/C); intervalo de 2 notas mostra os dois nomes em cima. Liga/desliga como as anotações e decide se sai no PDF.
+- **Copiar, colar e repetir** (Ponteiro): toque num espaço vazio do compasso para selecionar; barra com Copiar, Colar (troca o conteúdo do trecho), Repetir logo depois (vai para o próximo compasso vazio, no espaço livre da linha ou na linha seguinte; nunca escreve por cima de notas), Linha inteira (copiar/colar/repetir a linha; repetir cria uma linha igual embaixo), Apagar. Ligaduras e barras de colcheia vão junto. Delete apaga o trecho; Desfazer volta.
 
 ## Listas de culto
 - Criar (título, data, hora, responsável, observação), escolher músicas, tom do culto por música, reordenar, clonar, "Abrir em" cifra/partitura/letra, modo culto com próxima/anterior, próximo culto no Início.
