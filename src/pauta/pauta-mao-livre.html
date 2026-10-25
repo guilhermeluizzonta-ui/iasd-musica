@@ -38,6 +38,7 @@
   color-scheme: dark;
 }
 
+[hidden]:not([hidden=until-found i]) { display: none !important; }   /* igual ao APK: escondido é escondido */
 html, body { height: 100%; }
 body { background: var(--mesa); color: var(--texto); font-family: var(--f-ui); font-size: 15px; }
 .app { height: 100%; display: flex; flex-direction: column; }
