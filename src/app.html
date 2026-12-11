@@ -151,6 +151,8 @@ main { padding: 16px; padding-bottom: 96px; max-width: 1400px; margin: 0 auto; }
 .nav-item .soon { margin-left: auto; font-size: 11px; color: var(--muted); border: var(--bw) solid var(--line); border-radius: 999px; padding: 1px 8px; }
 .drawer-foot { margin-top: auto; border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
 .drawer-foot p { margin: 0; color: var(--muted); font-size: 12px; padding: 0 8px; }
+.credito { margin: 0; text-align: center; color: var(--muted); font-size: 11px; line-height: 1.5; padding: 8px 8px 0; }
+.drawer-foot .credito { border-top: 1px solid var(--line); padding-top: 10px; }
 
 /* ---------- Listas de músicas ---------- */
 .search-box { position: relative; }
@@ -774,6 +776,7 @@ html:not(.is-light) .badge-ed, html:not(.is-light) .score-ico { color: var(--gol
       <button type="button" class="chip" data-login-role="editor" aria-pressed="true">Editor</button>
       <button type="button" class="chip" data-login-role="musico" aria-pressed="false">Músico</button>
     </div>
+    <p class="credito" data-credito></p>
   </div>
 </section>
 
@@ -842,6 +845,7 @@ html:not(.is-light) .badge-ed, html:not(.is-light) .score-ico { color: var(--gol
       </div>
       <button type="button" class="nav-item" id="logout"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path></svg>Sair</button>
       <p>Protótipo. Paleta provisória (a confirmar). As cifras ficam salvas só neste aparelho e navegador.</p>
+      <p class="credito" data-credito></p>
     </div>
   </nav>
 
@@ -2141,6 +2145,9 @@ const VERSES_DEFAULT = [
   ['Salmos 96:1', 'Cantai ao SENHOR um cântico novo, cantai ao SENHOR, todas as terras.'],
   ['Apocalipse 14:7', 'Temei a Deus e dai-lhe glória [...] e adorai aquele que fez o céu, e a terra, e o mar, e as fontes das águas.']
 ];
+/* Versão do app: um só lugar. Atualizar a cada APK (a Pauta usa os mesmos valores). */
+const APP_VERSAO = '0.1 (prévia)', APP_DATA = '', APP_DEV = 'Guilherme Zonta';   // o build do APK (scripts/build-web.mjs) troca pela versão e data do APK
+document.querySelectorAll('[data-credito]').forEach(el => { el.innerHTML = 'Ministério da Música · IASD Jaraguá do Sul - Central<br>Desenvolvido por ' + APP_DEV + ' · v' + APP_VERSAO + (APP_DATA ? ' (' + APP_DATA + ')' : ''); });
 const VERSE_VERSION = 'ARA';
 /* Logo oficial (arquivo enviado pelo Guilherme), fundo transparente.
    Escuro: arquivo original. Claro: mesma logo com o texto cinza (#BCBDC0) trocado por preto (provisório até ter a versão oficial para fundo claro). */

@@ -346,6 +346,8 @@ button:disabled { opacity: 0.45; cursor: default; }
 #tocador select { min-height: 38px; border: 1px solid var(--borda); border-radius: 8px; background: var(--barra); color: var(--texto); font: inherit; padding: 0 8px; }
 body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
 @media print { .tocador { display: none !important; } }
+/* Marca de origem: sai no rodapé de toda página do PDF/impressão (texto montado no script, com a data da exportação) */
+@page { margin: 12mm 10mm 16mm; }
 </style>
 
 <div class="app">
@@ -2898,6 +2900,21 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
   // O estilo da folha é escolhido em Configurações do app (prefs.folha); a mesma tabela está no app (FOLHAS).
   // Ao abrir, segue o modo do app (claro, escuro ou do aparelho). O sol/lua na barra troca só nesta tela, sem gravar.
   // Impressão/PDF: sempre preto no branco (@media print).
+
+  // ---------- Rodapé do PDF: versão, data e quem desenvolveu ----------
+  // Sempre sai, sem opção de desligar. Mesmos valores do app (APP_VERSAO/APP_DATA em index.html).
+  const APP_VERSAO = '0.1 (prévia)', APP_DATA = '', APP_DEV = 'Guilherme Zonta';   // o build do APK (scripts/build-web.mjs) troca pela versão e data do APK
+  function montarRodapePdf() {
+    const hoje = new Date().toLocaleDateString('pt-BR');
+    const q = t => '"' + t.replace(/"/g, '\\"') + '"';
+    const l1 = 'Gerado no app Ministério da Música · Desenvolvido por ' + APP_DEV;
+    const l2 = 'v' + APP_VERSAO + (APP_DATA ? ' (' + APP_DATA + ')' : '') + ' · exportado em ' + hoje + ' · página ';
+    let st = document.getElementById('rodape-pdf');
+    if (!st) { st = document.createElement('style'); st.id = 'rodape-pdf'; document.head.appendChild(st); }
+    st.textContent = '@page { @bottom-center { content: ' + q(l1) + ' "\\A" ' + q(l2) + ' counter(page) " de " counter(pages); white-space: pre; text-align: center; font: 8pt/1.4 sans-serif; color: #8a8a8a; border-top: 0.5pt solid #dddddd; } }';
+  }
+  montarRodapePdf();
+  window.addEventListener('beforeprint', montarRodapePdf);
   const FOLHAS = {
     classica: { nome: 'Clássica', claro: { papel: '#FFFFFF', tinta: '#141414', linha: '#3B403D' }, escuro: { papel: '#000000', tinta: '#F2F2F2', linha: '#A8A8A8' } },
     creme:    { nome: 'Creme',    claro: { papel: '#F6EFDF', tinta: '#2A2118', linha: '#5A4E40' }, escuro: { papel: '#1F1A13', tinta: '#EFE4CC', linha: '#9C8F78' } },

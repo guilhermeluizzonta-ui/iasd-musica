@@ -40,6 +40,12 @@ fs.copyFileSync(path.join(nm, 'pptxgenjs', 'dist', 'pptxgen.bundle.js'), path.jo
 
 // 3) App: mesmas telas e lógica; só os endereços externos viram locais
 let html = fs.readFileSync(path.join(root, 'src', 'app.html'), 'utf8');
+// Versão e data no rodapé do app e no PDF da Pauta: as mesmas do APK (v0.1.N, N = número do build no GitHub)
+const APP_VERSAO = '0.1.' + (process.env.GITHUB_RUN_NUMBER || '0');
+const APP_DATA = new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+const VER_RE = /const APP_VERSAO = '[^']*', APP_DATA = '[^']*'/;
+const comVersao = (txt, nome) => { if (!VER_RE.test(txt)) throw new Error(nome + ': não achei APP_VERSAO'); return txt.replace(VER_RE, `const APP_VERSAO = '${APP_VERSAO}', APP_DATA = '${APP_DATA}'`); };
+html = comVersao(html, 'app');
 const swap = (from, to) => { const ok = from instanceof RegExp ? from.test(html) : html.includes(from); if (!ok) throw new Error('não achei: ' + from); html = html.replace(from, to); };
 swap(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2[^>]*>\n?/, '<link rel="stylesheet" href="fonts/fonts.css">\n');
 swap(/css: 'https:\/\/fonts\.googleapis\.com\/css2\?family=Lora[^']*'/, "css: ''");
@@ -66,6 +72,7 @@ fs.writeFileSync(path.join(www, 'index.html'), page);
 // 4) Pauta a mão livre (escrever partitura com a S Pen): tela separada em www/pauta.html
 //    Fonte: src/pauta/pauta-mao-livre.html (o mesmo protótipo publicado no Claude). Fontes locais, sem internet.
 let pauta = fs.readFileSync(path.join(root, 'src', 'pauta', 'pauta-mao-livre.html'), 'utf8');
+pauta = comVersao(pauta, 'pauta');
 pauta = pauta.replace(/<link rel="preconnect"[^>]*>\n?/, '')
   .replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]*>\n?/, '<link rel="stylesheet" href="fonts/fonts.css">\n')
   .replace(/"Source Sans 3", /g, '"Noto Sans", ');
