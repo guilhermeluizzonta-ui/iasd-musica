@@ -151,6 +151,9 @@ main { padding: 16px; padding-bottom: 96px; max-width: 1400px; margin: 0 auto; }
 .nav-item .soon { margin-left: auto; font-size: 11px; color: var(--muted); border: var(--bw) solid var(--line); border-radius: 999px; padding: 1px 8px; }
 .drawer-foot { margin-top: auto; border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
 .drawer-foot p { margin: 0; color: var(--muted); font-size: 12px; padding: 0 8px; }
+/* Edição Orquestra: só Devocional e Partituras (Configurações e Sair continuam) */
+body.ed-orq .nav-item[data-nav="inicio"], body.ed-orq .nav-item[data-nav="cifras"], body.ed-orq .nav-item[data-nav="letras"],
+body.ed-orq .nav-item[data-nav="listas"], body.ed-orq .nav-item[data-nav="favoritas"], body.ed-orq #nav-tour, body.ed-orq #pv-cifra { display: none !important; }
 .credito { margin: 0; text-align: center; color: var(--muted); font-size: 11px; line-height: 1.5; padding: 8px 8px 0; }
 .drawer-foot .credito { border-top: 1px solid var(--line); padding-top: 10px; }
 
@@ -1738,6 +1741,7 @@ let route = { name: 'inicio' }, lastTop = 'inicio';
 function show(id) { ['v-login', 'v-signup'].forEach(x => $(x).hidden = x !== id); $('app').hidden = id !== 'app'; }
 let pdfFolder = null;   // pasta aberta em Partituras (null = início)
 function go(name, params = {}) {
+  if (ED_ORQ && !['devocional', 'partituras', 'partitura', 'scoreform', 'config', 'lixeira'].includes(name)) { name = 'partituras'; params = {}; }   // edição Orquestra: o resto não existe
   ensOnGo();
   if (ink.on) inkStop();
   closeListPop(); liNoteFor = null;
@@ -2146,6 +2150,9 @@ const VERSES_DEFAULT = [
   ['Apocalipse 14:7', 'Temei a Deus e dai-lhe glória [...] e adorai aquele que fez o céu, e a terra, e o mar, e as fontes das águas.']
 ];
 /* Versão do app: um só lugar. Atualizar a cada APK (a Pauta usa os mesmos valores). */
+/* Edição do app: 'completa' ou 'orquestra' (só Devocional e Partituras). O build do APK escolhe (APP_EDICAO). */
+const APP_EDICAO = 'completa', ED_ORQ = APP_EDICAO === 'orquestra';
+if (ED_ORQ) document.body.classList.add('ed-orq');
 const APP_VERSAO = '0.1 (prévia)', APP_DATA = '', APP_DEV = 'Guilherme Zonta';   // o build do APK (scripts/build-web.mjs) troca pela versão e data do APK
 document.querySelectorAll('[data-credito]').forEach(el => { el.innerHTML = 'Ministério da Música · IASD Jaraguá do Sul - Central<br>Desenvolvido por ' + APP_DEV + ' · v' + APP_VERSAO + (APP_DATA ? ' (' + APP_DATA + ')' : ''); });
 const VERSE_VERSION = 'ARA';
@@ -2594,7 +2601,7 @@ function fillWho() {
   $('who-sub').textContent = [u.instrument, u.group].filter(Boolean).join(' · ') || (u.email || '');
   $('who-initial').textContent = (u.name || u.email || '?').trim().charAt(0).toUpperCase();
 }
-function enterApp() { show('app'); applyRole(); fillWho(); updTrashNav(); go('inicio'); if (!db.tourDone) setTimeout(() => { if (!tour.on && !$('app').hidden) tourStart(true); }, 450); }
+function enterApp() { show('app'); applyRole(); fillWho(); updTrashNav(); go('inicio'); if (!db.tourDone && !ED_ORQ) setTimeout(() => { if (!tour.on && !$('app').hidden) tourStart(true); }, 450); }
 let loginRole = 'editor';
 document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-pass]'); if (!t) return;

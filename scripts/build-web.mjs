@@ -46,6 +46,11 @@ const APP_DATA = new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao
 const VER_RE = /const APP_VERSAO = '[^']*', APP_DATA = '[^']*'/;
 const comVersao = (txt, nome) => { if (!VER_RE.test(txt)) throw new Error(nome + ': não achei APP_VERSAO'); return txt.replace(VER_RE, `const APP_VERSAO = '${APP_VERSAO}', APP_DATA = '${APP_DATA}'`); };
 html = comVersao(html, 'app');
+// Edição: 'completa' (padrão) ou 'orquestra' (só Devocional e Partituras). Ex.: APP_EDICAO=orquestra npm run build:web
+const APP_EDICAO = process.env.APP_EDICAO === 'orquestra' ? 'orquestra' : 'completa';
+if (!/const APP_EDICAO = '[^']*'/.test(html)) throw new Error('app: não achei APP_EDICAO');
+html = html.replace(/const APP_EDICAO = '[^']*'/, `const APP_EDICAO = '${APP_EDICAO}'`);
+console.log('edição:', APP_EDICAO);
 const swap = (from, to) => { const ok = from instanceof RegExp ? from.test(html) : html.includes(from); if (!ok) throw new Error('não achei: ' + from); html = html.replace(from, to); };
 swap(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2[^>]*>\n?/, '<link rel="stylesheet" href="fonts/fonts.css">\n');
 swap(/css: 'https:\/\/fonts\.googleapis\.com\/css2\?family=Lora[^']*'/, "css: ''");

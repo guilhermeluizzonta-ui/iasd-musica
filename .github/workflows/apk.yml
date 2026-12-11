@@ -34,24 +34,37 @@ jobs:
       - name: Sincronizar com o Android
         run: npx cap sync android
 
-      - name: Compilar APK
+      - name: Compilar APK (completo)
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/IASD-Musica-v0.1.${{ github.run_number }}.apk"
 
+      - name: Montar a edição Orquestra (só Devocional e Partituras)
+        run: |
+          APP_EDICAO=orquestra npm run build:web
+          npx cap sync android
+
+      - name: Compilar APK (Orquestra)
+        working-directory: android
+        run: |
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/IASD-Musica-Orquestra-v0.1.${{ github.run_number }}.apk"
+
       - name: Guardar APK (aba Actions)
         uses: actions/upload-artifact@v4
         with:
           name: IASD-Musica-v0.1.${{ github.run_number }}
-          path: IASD-Musica-v0.1.${{ github.run_number }}.apk
+          path: IASD-Musica*-v0.1.${{ github.run_number }}.apk
 
       - name: Publicar na aba Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v0.1.${{ github.run_number }}
           name: IASD Música v0.1.${{ github.run_number }}
-          body: Versão de teste. Para instalar, baixe o .apk no tablet ou celular e permita "instalar apps de fontes desconhecidas".
+          body: Versão de teste. Dois arquivos - completo e Orquestra (só Devocional e Partituras). Para instalar, baixe o .apk no tablet ou celular e permita "instalar apps de fontes desconhecidas".
           prerelease: true
-          files: IASD-Musica-v0.1.${{ github.run_number }}.apk
+          files: |
+            IASD-Musica-v0.1.${{ github.run_number }}.apk
+            IASD-Musica-Orquestra-v0.1.${{ github.run_number }}.apk
