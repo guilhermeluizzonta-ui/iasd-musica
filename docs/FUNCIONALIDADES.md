@@ -32,7 +32,8 @@ Papéis: **Editor** (cadastra e organiza) e **Músico** (usa). O que vale só pa
 - **Criar partitura** (+ › Criar partitura): ficha com prévia desenhada (clave, armadura, compasso) e abre o editor da pauta.
 
 ## Editor da pauta (Pauta a Mão Livre)
-- **Músico:** a partitura escrita abre só para ver (Visualizar), sem Editar, sem a lista de músicas e sem mudar o nome. Só o editor escreve e edita.
+- **Músico:** cria partituras e edita as que ele mesmo criou (a partitura guarda a conta de quem criou). As outras abrem só para ver (Visualizar), sem Editar e sem mudar o nome. O editor edita todas.
+- **Gerar PDF** (em Visualizar): abre a tela de impressão do Android, para salvar como PDF ou imprimir. Sai uma folha A4 por página, preto no branco, com o rodapé (app, quem desenvolveu, versão, data e página). As anotações e os nomes das notas saem se estiverem marcados.
 - Escrever notas à mão com a S Pen (semibreve a semicolcheia, acordes, pausas, acidentes, ponto/staccato, ligaduras, barra de compasso, barra de colcheias) ou arrastar da Biblioteca.
 - Ficha da música (formação **Melodia / Harmonia / Melodia + Harmonia**, com a clave de cada pauta: Sol, Fá ou Dó; tom, compasso, unidade, andamento). Tocar na clave no começo de uma pauta troca a clave **só daquela pauta** (ex.: piano com clave de Sol nas duas mãos) ou a formação da linha, nome das notas e cifra dos acordes, conferência do compasso (✓ / falta / passou).
 - Linhas (+)/(−), páginas A4 automáticas, clave por linha, sistema de piano.
@@ -62,4 +63,4 @@ Papéis: **Editor** (cadastra e organiza) e **Músico** (usa). O que vale só pa
 - Botão voltar inteligente, compartilhar, tela acesa, tela cheia imersiva, ícone e nome "IASD Música".
 
 ## Ainda não (planejado)
-- Exportar PDF da partitura escrita (próximo); importar foto/PDF de partitura (OMR); sincronizar e publicar no Drive; acervo de cifras; publicar os slides na pasta Slides do Drive; grade do maestro e partes com transposição; letra na pauta; login com servidor (fase 2).
+- Importar foto/PDF de partitura (OMR); sincronizar e publicar no Drive; acervo de cifras; publicar os slides na pasta Slides do Drive; grade do maestro e partes com transposição; letra na pauta; login com servidor (fase 2).

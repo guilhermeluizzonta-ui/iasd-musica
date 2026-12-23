@@ -151,9 +151,6 @@ main { padding: 16px; padding-bottom: 96px; max-width: 1400px; margin: 0 auto; }
 .nav-item .soon { margin-left: auto; font-size: 11px; color: var(--muted); border: var(--bw) solid var(--line); border-radius: 999px; padding: 1px 8px; }
 .drawer-foot { margin-top: auto; border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
 .drawer-foot p { margin: 0; color: var(--muted); font-size: 12px; padding: 0 8px; }
-/* Edição Orquestra: só Devocional e Partituras (Configurações e Sair continuam) */
-body.ed-orq .nav-item[data-nav="inicio"], body.ed-orq .nav-item[data-nav="cifras"], body.ed-orq .nav-item[data-nav="letras"],
-body.ed-orq .nav-item[data-nav="listas"], body.ed-orq .nav-item[data-nav="favoritas"], body.ed-orq #nav-tour, body.ed-orq #pv-cifra { display: none !important; }
 .credito { margin: 0; text-align: center; color: var(--muted); font-size: 11px; line-height: 1.5; padding: 8px 8px 0; }
 .drawer-foot .credito { border-top: 1px solid var(--line); padding-top: 10px; }
 
@@ -1741,7 +1738,6 @@ let route = { name: 'inicio' }, lastTop = 'inicio';
 function show(id) { ['v-login', 'v-signup'].forEach(x => $(x).hidden = x !== id); $('app').hidden = id !== 'app'; }
 let pdfFolder = null;   // pasta aberta em Partituras (null = início)
 function go(name, params = {}) {
-  if (ED_ORQ && !['devocional', 'partituras', 'partitura', 'scoreform', 'config', 'lixeira'].includes(name)) { name = 'partituras'; params = {}; }   // edição Orquestra: o resto não existe
   ensOnGo();
   if (ink.on) inkStop();
   closeListPop(); liNoteFor = null;
@@ -1764,7 +1760,7 @@ function go(name, params = {}) {
   $('fab-wrap').classList.toggle('single', name === 'listas');   // pastas: todos organizam as suas
   $('fab').setAttribute('aria-label', name === 'partituras' ? 'Importar partituras em PDF' : name === 'listas' ? 'Nova lista' : 'Adicionar cifra');
   const inPdf = name === 'partituras';
-  ['fab-new', 'fab-import'].forEach(i => $(i).hidden = inPdf); if (db.role !== 'editor') $('fab-new').hidden = true; $('fab-folder').hidden = !inPdf; $('fab-pdf').hidden = !inPdf; $('fab-score').hidden = !(inPdf && db.role === 'editor');   // todos importam os PDFs que têm no aparelho
+  ['fab-new', 'fab-import'].forEach(i => $(i).hidden = inPdf); if (db.role !== 'editor') $('fab-new').hidden = true; $('fab-folder').hidden = !inPdf; $('fab-pdf').hidden = !inPdf; $('fab-score').hidden = !inPdf;   // todos importam os PDFs que têm no aparelho
   if (TITLES[name]) $('top-title').textContent = TITLES[name];
   if (name === 'inicio') renderWelcome();
   if (name === 'devocional') renderDevocional(params);
@@ -2150,9 +2146,6 @@ const VERSES_DEFAULT = [
   ['Apocalipse 14:7', 'Temei a Deus e dai-lhe glória [...] e adorai aquele que fez o céu, e a terra, e o mar, e as fontes das águas.']
 ];
 /* Versão do app: um só lugar. Atualizar a cada APK (a Pauta usa os mesmos valores). */
-/* Edição do app: 'completa' ou 'orquestra' (só Devocional e Partituras). O build do APK escolhe (APP_EDICAO). */
-const APP_EDICAO = 'completa', ED_ORQ = APP_EDICAO === 'orquestra';
-if (ED_ORQ) document.body.classList.add('ed-orq');
 const APP_VERSAO = '0.1 (prévia)', APP_DATA = '', APP_DEV = 'Guilherme Zonta';   // o build do APK (scripts/build-web.mjs) troca pela versão e data do APK
 document.querySelectorAll('[data-credito]').forEach(el => { el.innerHTML = 'Ministério da Música · IASD Jaraguá do Sul - Central<br>Desenvolvido por ' + APP_DEV + ' · v' + APP_VERSAO + (APP_DATA ? ' (' + APP_DATA + ')' : ''); });
 const VERSE_VERSION = 'ARA';
@@ -2577,7 +2570,7 @@ $('fab').addEventListener('click', (e) => {
   if (route.name === 'listas') { go('listaform', { back: { name: 'listas' } }); return; }
   const open = !$('fab-wrap').classList.contains('open');
   $('fab-wrap').classList.toggle('open', open); $('fab').setAttribute('aria-expanded', String(open));
-  if (open) (route.name === 'partituras' ? (db.role === 'editor' ? $('fab-score') : $('fab-folder')) : $('fab-new')).focus();
+  if (open) (route.name === 'partituras' ? $('fab-score') : $('fab-new')).focus();
 });
 $('fab-new').addEventListener('click', () => { closeFab(); go('editor', {}); });
 $('fab-pdf').addEventListener('click', () => { closeFab(); $('pdf-file').click(); });
@@ -2593,7 +2586,7 @@ function applyRole() {
 document.querySelectorAll('[data-role]').forEach(b => b.addEventListener('click', () => {
   db.role = b.dataset.role; save(); applyRole(); updTrashNav(); closeDrawer();
   if ((route.name === 'editor' || route.name === 'lixeira') && db.role !== 'editor') go('inicio'); else go(route.name, route);
-  toast(db.role === 'editor' ? 'Agora você está como Editor.' : 'Agora você está como Músico: só visualização.');
+  toast(db.role === 'editor' ? 'Agora você está como Editor.' : 'Agora você está como Músico: vê tudo e edita só as partituras que você criar.');
 }));
 function fillWho() {
   const u = db.user || {};
@@ -2601,7 +2594,7 @@ function fillWho() {
   $('who-sub').textContent = [u.instrument, u.group].filter(Boolean).join(' · ') || (u.email || '');
   $('who-initial').textContent = (u.name || u.email || '?').trim().charAt(0).toUpperCase();
 }
-function enterApp() { show('app'); applyRole(); fillWho(); updTrashNav(); go('inicio'); if (!db.tourDone && !ED_ORQ) setTimeout(() => { if (!tour.on && !$('app').hidden) tourStart(true); }, 450); }
+function enterApp() { show('app'); applyRole(); fillWho(); updTrashNav(); go('inicio'); if (!db.tourDone) setTimeout(() => { if (!tour.on && !$('app').hidden) tourStart(true); }, 450); }
 let loginRole = 'editor';
 document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-pass]'); if (!t) return;
@@ -2860,8 +2853,8 @@ const scoreRow = (sc, showPath) => {
         <span class="keytag score-ico" aria-hidden="true">${ico('score')}</span>
         <span class="song-text"><strong>${esc(sc.title)}</strong><span>${esc(sub)}</span></span>
       </button>
-      <span class="badge-ed">editável</span>
-      ${db.role === 'editor' ? `<button type="button" class="icon-btn" data-pz-edit="${esc(sc.id)}" aria-label="Editar notas: ${esc(sc.title)}">${ico('pen', 20)}</button>` : ''}
+      ${podeEditarPauta(sc) ? '<span class="badge-ed">editável</span>' : ''}
+      ${podeEditarPauta(sc) ? `<button type="button" class="icon-btn" data-pz-edit="${esc(sc.id)}" aria-label="Editar notas: ${esc(sc.title)}">${ico('pen', 20)}</button>` : ''}
       <button type="button" class="icon-btn" data-pmore="${esc(sc.id)}" aria-haspopup="menu" aria-label="Mais opções: ${esc(sc.title)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle></svg></button>
     </div>`;
   }
@@ -3110,7 +3103,7 @@ document.addEventListener('click', async (e) => {
     const id = more.dataset.pmore;
     const scm = scoreById(id);
     const ed = db.role === 'editor', mine = scm && !scm.catId;   // importada neste aparelho = de quem importou
-    rowMenu.innerHTML = (scm && scm.kind === 'pauta' ? `<button type="button" role="menuitem" data-pz-view="${esc(id)}">Abrir (como os músicos veem)</button>` + (ed ? `<button type="button" role="menuitem" data-pz-edit="${esc(id)}">Editar notas</button>` : '') : '') +
+    rowMenu.innerHTML = (scm && scm.kind === 'pauta' ? `<button type="button" role="menuitem" data-pz-view="${esc(id)}">Abrir (como os músicos veem)</button>` + (podeEditarPauta(scm) ? `<button type="button" role="menuitem" data-pz-edit="${esc(id)}">Editar notas</button>` : '') : '') +
       `<button type="button" role="menuitem" data-pm-mov="${esc(id)}">Mover para…</button>` +
       (ed || mine ? `<button type="button" role="menuitem" data-pm-link="${esc(id)}">Ligar à cifra…</button>` : '') +
       (scm && scm.catId ? (scm.local ? `<button type="button" role="menuitem" class="danger" data-pm-del="${esc(id)}">Remover deste aparelho</button>` : '')
@@ -5264,11 +5257,14 @@ function syncPautas() {
       db.scores.push(sc); ch = true;
     }
     if (!sc.folderId && sc.wantFolder && folderById(sc.wantFolder)) { sc.folderId = sc.wantFolder; delete sc.wantFolder; ch = true; }   // a pasta ainda não existia neste aparelho
+    if (m.dono && sc.dono !== m.dono) { sc.dono = m.dono; ch = true; }
     const meta = pautaMeta(m);
     if (sc.title !== (m.titulo || sc.title) || sc.meta !== meta) { sc.title = m.titulo || sc.title; sc.meta = meta; ch = true; }
   });
   if (ch) save();
 }
+/* O editor edita todas; o músico, só as que ele mesmo criou (dono = conta que criou, gravado pela pauta) */
+const podeEditarPauta = (sc) => db.role === 'editor' || !!(sc && sc.dono && db.user && sc.dono === db.user.email);
 function deletePauta(pautaId) {
   const b = pautaBanco(); if (!Array.isArray(b.musicas)) return;
   b.musicas = b.musicas.filter(m => m.id !== pautaId); if (b.atual === pautaId) b.atual = null;

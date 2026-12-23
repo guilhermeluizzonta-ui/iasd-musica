@@ -83,7 +83,7 @@ button.perigo { color: var(--erro); border-color: transparent; }
 .seg { flex: none; display: flex; gap: 2px; padding: 3px; border: 1px solid var(--borda); border-radius: 10px; margin-left: 8px; }
 .seg button { min-height: 30px; padding: 0 12px; border: none; border-radius: 7px; font-size: 13px; }
 .seg button[aria-selected="true"] { background: var(--acento-fundo); color: var(--acento-tx); }
-.linha-vis { display: none; align-items: center; gap: 6px 10px; min-height: 40px; }
+.linha-vis { display: none; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 40px; }
 .zoom-txt { min-width: 42px; text-align: center; font-variant-numeric: tabular-nums; font-size: 13px; color: var(--suave); }
 /* Pré-visualização: a partitura como sai no PDF e na impressão, sem os avisos de quem está escrevendo */
 body.visualizar .linha-icones, body.visualizar .barra-anot, body.visualizar .guia { display: none; }
@@ -366,9 +366,20 @@ button:disabled { opacity: 0.45; cursor: default; }
 .tc-voz.solo { border-color: var(--acento); }
 #tocador select { min-height: 38px; border: 1px solid var(--borda); border-radius: 8px; background: var(--barra); color: var(--texto); font: inherit; padding: 0 8px; }
 body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
-@media print { .tocador { display: none !important; } }
-/* Marca de origem: sai no rodapé de toda página do PDF/impressão (texto montado no script, com a data da exportação) */
-@page { margin: 12mm 10mm 16mm; }
+/* Folhas do PDF/impressão: montadas no script (montarImpressao), uma por página, cada uma com o rodapé de origem.
+   O rodapé é texto da própria página, para sair em qualquer versão do WebView. Margens iguais às do ImprimirPlugin.java. */
+#impressao { display: none; }
+@page { size: A4; margin: 10mm 10mm 8mm; }
+@media print {
+  html, body { height: auto !important; overflow: visible !important; padding: 0 !important; margin: 0 !important; background: #fff !important; }
+  body > *:not(#impressao) { display: none !important; }
+  #impressao { display: block; }
+  .imp-pag { height: calc(100vh - 2px); display: flex; flex-direction: column; overflow: hidden; break-inside: avoid; }
+  .imp-pag + .imp-pag { break-before: page; }
+  .imp-pag svg { flex: 1; min-height: 0; width: 100%; display: block; }
+  .imp-pag .num-pag { display: none; }
+  .imp-rodape { flex: none; margin: 0; padding-top: 1.5mm; border-top: 0.5pt solid #ddd; text-align: center; font: 8pt/1.4 "Source Sans 3", sans-serif; color: #6b6b6b; }
+}
 </style>
 
 <div class="app">
@@ -396,6 +407,7 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
       <span class="sep" aria-hidden="true"></span>
       <label class="chave"><input type="checkbox" id="cVisAnot"> Mostrar anotações</label>
       <label class="chave"><input type="checkbox" id="cVisEstudo"> Nomes das notas (estudo)</label>
+      <button type="button" id="bPdf" class="primario">Gerar PDF</button>
     </div>
     <div class="linha-icones">
     <div class="grupo" role="group" aria-label="Ferramenta">
@@ -793,9 +805,11 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
   // pauta.html?app=1&nova=1&pasta=<id>  ou  pauta.html?app=1&abrir=<id da música>
   const URLP = new URLSearchParams(location.search);
   const DO_APP = URLP.has('app');
-  /* Perfil do app: o músico só visualiza */
-  const SO_VER = URLP.has('app') && (() => { try { const d = JSON.parse(localStorage.getItem('repertorio.v1') || 'null'); return !!d && d.role === 'musico'; } catch (e) { return false; } })();
   const PEDIDO = { nova: URLP.get('nova') === '1', abrir: URLP.get('abrir') || null, req: URLP.get('nova') && URLP.get('nova') !== '1' ? URLP.get('nova') : null, ver: URLP.get('ver') === '1' };
+  /* Perfil do app: o músico cria e edita as próprias partituras (m.dono = a conta dele); as outras, só visualiza */
+  const CONTA = (() => { try { const d = DO_APP && JSON.parse(localStorage.getItem('repertorio.v1') || 'null'); return { musico: !!d && d.role === 'musico', email: (d && d.user && d.user.email) || '' }; } catch (e) { return { musico: false, email: '' }; } })();
+  const comDono = m => { if (CONTA.email) m.dono = CONTA.email; return m; };
+  let SO_VER = false; // definido no início, quando já se sabe qual partitura foi aberta
   const PASTA_APP = URLP.has('pasta') ? (URLP.get('pasta') || null) : undefined;
   if (DO_APP && (PEDIDO.nova || PEDIDO.abrir || PEDIDO.req)) try { history.replaceState(null, '', 'pauta.html?app=1' + (PASTA_APP !== undefined ? '&pasta=' + encodeURIComponent(PASTA_APP || '') : '')); } catch (e) {}
   let banco = {};
@@ -3134,6 +3148,7 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
       const f = document.querySelector('input[name="fForm"]:checked').value;
       const pautas = f === 'mh' ? [claveMarcada(0), claveMarcada(1)] : [claveMarcada(0)];
       const m = { id: novoId(), ...dados, clave: pautas[0], linhas: [Object.assign({ pautas }, f === 'mh' ? {} : { papel: f })], itens: [], anot: [] };
+      comDono(m);
       if (PASTA_APP !== undefined) m.pasta = PASTA_APP; // pasta de Partituras onde foi criada
       banco.musicas.push(m); banco.atual = m.id; pilha = [];
       if (banco.musicas.length === 1 && !banco.guiaNaoMostrar) setTimeout(() => mostrarGuia(true), 50); // primeira vez: abre o tutorial
@@ -3245,20 +3260,59 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
   // Ao abrir, segue o modo do app (claro, escuro ou do aparelho). O sol/lua na barra troca só nesta tela, sem gravar.
   // Impressão/PDF: sempre preto no branco (@media print).
 
-  // ---------- Rodapé do PDF: versão, data e quem desenvolveu ----------
-  // Sempre sai, sem opção de desligar. Mesmos valores do app (APP_VERSAO/APP_DATA em index.html).
+  // ---------- Gerar PDF / imprimir ----------
+  // Uma folha A4 por página, com o rodapé (versão, data e quem desenvolveu), que sempre sai, sem opção de desligar.
+  // Mesmos valores do app (APP_VERSAO/APP_DATA em index.html).
   const APP_VERSAO = '0.1 (prévia)', APP_DATA = '', APP_DEV = 'Guilherme Zonta';   // o build do APK (scripts/build-web.mjs) troca pela versão e data do APK
-  function montarRodapePdf() {
+  function montarImpressao() {
+    let cx = $('impressao');
+    if (!cx) { cx = document.createElement('div'); cx.id = 'impressao'; document.body.appendChild(cx); }
+    cx.replaceChildren();
+    const nPag = LAYOUT.length ? LAYOUT[LAYOUT.length - 1].pagina + 1 : 1;
+    const base = svg.cloneNode(true);
+    base.removeAttribute('id'); base.removeAttribute('style');
+    base.querySelectorAll('.tocando').forEach(e => e.classList.remove('tocando'));
+    if (folhaEscura) { // na folha escura as anotações usam cores claras: no papel branco voltam às originais
+      const volta = Object.fromEntries(Object.entries(ANOT_ESCURO).map(([c, e]) => [e.toUpperCase(), c]));
+      base.querySelectorAll('.anot-traco, .anot-texto').forEach(e => ['stroke', 'fill'].forEach(k => {
+        const c = volta[(e.getAttribute(k) || '').toUpperCase()]; if (c) e.setAttribute(k, c);
+      }));
+    }
     const hoje = new Date().toLocaleDateString('pt-BR');
-    const q = t => '"' + t.replace(/"/g, '\\"') + '"';
-    const l1 = 'Gerado no app Ministério da Música · Desenvolvido por ' + APP_DEV;
-    const l2 = 'v' + APP_VERSAO + (APP_DATA ? ' (' + APP_DATA + ')' : '') + ' · exportado em ' + hoje + ' · página ';
-    let st = document.getElementById('rodape-pdf');
-    if (!st) { st = document.createElement('style'); st.id = 'rodape-pdf'; document.head.appendChild(st); }
-    st.textContent = '@page { @bottom-center { content: ' + q(l1) + ' "\\A" ' + q(l2) + ' counter(page) " de " counter(pages); white-space: pre; text-align: center; font: 8pt/1.4 sans-serif; color: #8a8a8a; border-top: 0.5pt solid #dddddd; } }';
+    for (let k = 0; k < nPag; k++) {
+      const pag = document.createElement('section'); pag.className = 'imp-pag';
+      const s = k < nPag - 1 ? base.cloneNode(true) : base;
+      s.setAttribute('viewBox', `0 ${k * (PH + GAP)} ${PW} ${PH}`);
+      const r = document.createElement('p'); r.className = 'imp-rodape';
+      r.append('Gerado no app Ministério da Música · Desenvolvido por ' + APP_DEV, document.createElement('br'),
+        'v' + APP_VERSAO + (APP_DATA ? ' (' + APP_DATA + ')' : '') + ' · exportado em ' + hoje + ' · página ' + (k + 1) + ' de ' + nPag);
+      pag.append(s, r); cx.appendChild(pag);
+    }
   }
-  montarRodapePdf();
-  window.addEventListener('beforeprint', montarRodapePdf);
+  const tituloDaPagina = document.title;
+  let visualPorImpressao = false;
+  window.addEventListener('beforeprint', () => { // imprimir pelo navegador, também a partir do Editar
+    if (!document.body.classList.contains('visualizar')) { visualPorImpressao = true; document.body.classList.add('visualizar'); }
+    montarImpressao(); if (M()) document.title = M().titulo;
+  });
+  window.addEventListener('afterprint', () => {
+    if (visualPorImpressao) { visualPorImpressao = false; document.body.classList.remove('visualizar'); }
+    document.title = tituloDaPagina;
+  });
+  // No APK o WebView não tem window.print(): o plugin Imprimir abre a tela do Android (Salvar como PDF ou impressora)
+  $('bPdf').onclick = async () => {
+    if (!M()) return;
+    const C = window.Capacitor;
+    if (!C || !C.isNativePlatform || !C.isNativePlatform()) { window.print(); return; }
+    const b = $('bPdf'); b.disabled = true;
+    try {
+      const Imprimir = (C.Plugins && C.Plugins.Imprimir) || C.registerPlugin('Imprimir');
+      montarImpressao();
+      await Imprimir.imprimir({ nome: M().titulo });
+      avisar('No alto da tela que abriu, escolha <b>Salvar como PDF</b> e toque no botão de salvar.');
+    } catch (e) { avisar('<b>Não deu para gerar o PDF.</b> ' + ((e && e.message) || 'Tente de novo.'), 'falha'); }
+    finally { b.disabled = false; }
+  };
   const FOLHAS = {
     classica: { nome: 'Clássica', claro: { papel: '#FFFFFF', tinta: '#141414', linha: '#3B403D' }, escuro: { papel: '#000000', tinta: '#F2F2F2', linha: '#A8A8A8' } },
     creme:    { nome: 'Creme',    claro: { papel: '#F6EFDF', tinta: '#2A2118', linha: '#5A4E40' }, escuro: { papel: '#1F1A13', tinta: '#EFE4CC', linha: '#9C8F78' } },
@@ -3609,6 +3663,7 @@ const Som = (() => {
       const m = { id: novoId(), titulo: p.titulo || 'Nova partitura', autor: p.autor || '', tom: p.tom || 'C',
         compasso: p.comp || { num: 4, den: 4, simbolo: '' }, unidade: p.uni || { tipo: 'seminima', ponto: false }, andamento: p.and || null,
         clave: pautas[0], linhas: [Object.assign({ pautas }, pautas.length === 1 && p.papel ? { papel: p.papel } : {})], itens: [], anot: [], pasta: p.pasta || null, criadaApp: Date.now() };
+      comDono(m);
       banco.musicas.push(m); banco.atual = m.id; pilha = [];
       try { localStorage.removeItem('pauta.pedido'); } catch (e) {}
       gravar();
@@ -3621,6 +3676,7 @@ const Som = (() => {
     $('fExcluir').onclick = (e) => { const antes = banco.musicas.length; exOrig(e); if (banco.musicas.length < antes) voltarAoApp(); };
   }
   if (!M() && banco.musicas.length && !PEDIDO.nova) banco.atual = banco.musicas[banco.musicas.length - 1].id;
+  SO_VER = CONTA.musico && !(M() ? M().dono && M().dono === CONTA.email : PEDIDO.nova);
   if (M() && !banco.guiaNaoMostrar && !SO_VER) mostrarGuia(true);
   aplicarZoom(zoom);
   renderizar();

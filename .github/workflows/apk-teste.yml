@@ -1,0 +1,44 @@
+name: APK de teste
+
+# Compila o APK de um ramo de versão (v0*) só para testar: fica na aba Actions, não publica em Releases.
+on:
+  push:
+    branches: ['v0*']
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      VERSAO_TESTE: 13   # número da próxima versão publicada: instala por cima da atual e a publicada instala por cima dele
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Montar o app e compilar o APK
+        run: |
+          export GITHUB_RUN_NUMBER=$VERSAO_TESTE
+          npm run build:web
+          npx cap sync android
+          cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/IASD-Musica-v0.1.$VERSAO_TESTE-teste.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-teste
+          path: IASD-Musica-*-teste.apk

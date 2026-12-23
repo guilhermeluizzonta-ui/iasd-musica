@@ -19,7 +19,7 @@ Estado em 13/10/2026. Editor de partitura escrita à mão com a S Pen (o app rec
 - Editor × Visualizar (prévia limpa para impressão), tela cheia, barras recolhíveis, título editável, guia/tutorial inicial.
 
 ## Falta para fechar o MVP
-1. **Exportar PDF** a partir do Visualizar (próximo passo). No APK, usar o plugin Share/Filesystem que o app já tem. Ideia: guardar os dados da música dentro do PDF, para reimportar 100% editável.
+1. ~~**Exportar PDF** a partir do Visualizar.~~ **Feito na v0.1.13:** botão Gerar PDF (`montarImpressao` monta as folhas; no APK, `ImprimirPlugin.java` abre a impressão do Android). Ideia que continua aberta: guardar os dados da música dentro do PDF, para reimportar 100% editável.
 2. ~~**Entrada no app (decidido pelo Guilherme, 13/10):**~~ **Feito em 14/10** (ver "Integração com o app" abaixo). Texto original: em Partituras, no botão **+**, junto de "Nova pasta" e "Importar PDF", fica **"Criar partitura"**. Já colocado em `src/app.html` (`fab-score`, abre `pauta.html`). Falta: um botão Voltar na pauta (`history.back()`) e conferir o botão voltar do Android dentro da `pauta.html`; depois, listar as partituras escritas na pasta aberta.
 3. **Teste no tablet e no S20 FE com a S Pen** (calibrar os limites do reconhecedor com desenhos reais).
 

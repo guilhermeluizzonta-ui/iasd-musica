@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(ImmersivePlugin.class);   // tela cheia (plugin próprio do app)
         registerPlugin(WhatsAppPlugin.class);    // enviar os slides direto pelo WhatsApp
+        registerPlugin(ImprimirPlugin.class);    // gerar PDF da partitura (tela de impressão do Android)
         super.onCreate(savedInstanceState);
     }
 }
