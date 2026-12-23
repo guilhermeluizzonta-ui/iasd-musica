@@ -28,6 +28,8 @@ Papéis: **Editor** (cadastra e organiza) e **Músico** (usa). O que vale só pa
 - Catálogo dos Adoradores (48 PDFs do Drive, só leitura), baixar no aparelho (uma ou todas), funciona sem internet depois.
 - Pastas em níveis, organizadas por cada um no próprio aparelho; mover, renomear, excluir (o conteúdo sobe um nível).
 - Importar PDF do aparelho (nome repetido vira "Cópia (1)"), ligar à cifra.
+- **Enviar partituras** (+ › Enviar partituras, ou ⋯ da partitura ou da pasta › Enviar): junta as marcadas num arquivo `.iasd` e abre o compartilhar do Android (Quick Share, WhatsApp, pendrive). Vão as criadas no app e os PDFs importados, com as pastas; as do acervo do Drive cada aparelho baixa. "Para outro aparelho meu" leva as anotações; "Para um colega" não leva.
+- **Receber partituras** (+ › Receber partituras): mostra o que é novo, o que atualiza e o que já está no aparelho antes de gravar. Não apaga nada. O dono continua sendo quem criou: músico só visualiza as dos outros. Mudou nos dois aparelhos: entra como cópia.
 - PDF aberto: zoom (botões e pinça), página atual, tela cheia com toque nas laterais para passar página, anotar à mão.
 - **Criar partitura** (+ › Criar partitura): ficha com prévia desenhada (clave, armadura, compasso) e abre o editor da pauta.
 

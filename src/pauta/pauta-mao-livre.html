@@ -3155,7 +3155,7 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
     }
     janFicha.hidden = true; renderizar(); gravar();
     const c = M().compasso;
-    avisar(`<b>${M().titulo}</b> · ${tomDe(M().tom)[1]} · ${c.simbolo === 'C' ? 'C' : c.simbolo === 'Cc' ? 'C cortado' : c.num + '/' + c.den}. Desenhe as notas do compasso 1.`, 'ok');
+    avisar(`<b>${esc(M().titulo)}</b> · ${tomDe(M().tom)[1]} · ${c.simbolo === 'C' ? 'C' : c.simbolo === 'Cc' ? 'C cortado' : c.num + '/' + c.den}. Desenhe as notas do compasso 1.`, 'ok');
   });
   $('fCancelar').onclick = fecharFicha;
   $('fExcluir').onclick = () => {
@@ -3178,7 +3178,7 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
       const nNotas = m.itens.filter(i => NOTA.has(i.tipo)).length;
       b.innerHTML = `<span class="t"></span><span class="m">${tomDe(m.tom)[1]} · ${c.simbolo === 'C' ? 'C' : c.simbolo === 'Cc' ? 'C cortado' : c.num + '/' + c.den} · ${rotuloLinha(m.linhas[0])} · ${m.linhas.length} linha${m.linhas.length > 1 ? 's' : ''} · ${nNotas} nota${nNotas === 1 ? '' : 's'}${m.id === banco.atual ? ' · aberta' : ''}</span>`;
       b.querySelector('.t').textContent = m.titulo;
-      b.onclick = () => { descartarPendente(); banco.atual = m.id; pilha = []; renderizar(); gravar(); janLista.hidden = true; avisar(`<b>${m.titulo}</b> aberta.`); };
+      b.onclick = () => { descartarPendente(); banco.atual = m.id; pilha = []; renderizar(); gravar(); janLista.hidden = true; avisar(`<b>${esc(m.titulo)}</b> aberta.`); };
       li.appendChild(b); ul.appendChild(li);
     }
     $('lFicha').hidden = !M();
