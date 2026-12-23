@@ -32,3 +32,12 @@ Iniciado em 14/10/2026, ramo `cifra-criar`. Mesmo caminho da Pauta a Mão Livre:
 ## Próximos passos
 1. Testar no tablet e no S20 FE com dedo e S Pen; gerar APK quando juntar com o `main`.
 2. Ideias: tom − / + na própria tela; marcar repetições (2x); copiar acordes de uma estrofe para a outra; comentários no meio da letra no editor visual.
+
+## Junção com a versão atual (22/12/2026)
+- Junto da v0.1.13, da liberação por aparelho e do envio por arquivo, para um APK só.
+- **Roteiro:** `song.names` guarda o nome de cada parte ao abrir; ao salvar, `mapRot` corrige `{x_roteiro}` e o roteiro próprio dos cultos. Parte nova não entra sozinha no roteiro: um aviso diz qual falta.
+- Cifra com roteiro e letra fora de qualquer parte abre no editor de texto (`looseWithRot`).
+- `{c: Refrão}` seguido de letra (cifras da biblioteca) abre como parte com letra (`partComments`).
+- Cifra nova guarda `dono` (e-mail), como as partituras. Criar e editar continua só para o Editor.
+- Celular: paleta em 2 fileiras, sem a linha de dica; verso que quebra tem lugar para os acordes.
+- Testes: `testar-app.js` (jsdom) e `testar-toque.js` (toque de verdade no Chromium, tablet e celular).
