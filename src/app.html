@@ -1054,12 +1054,12 @@ html:not(.is-light) .badge-ed, html:not(.is-light) .score-ico { color: var(--gol
         <p class="warn" id="sf-err" hidden>Dê um título à partitura.</p>
         <div class="field"><span class="label">Formação</span>
           <div class="sf-chips" role="group" aria-label="Formação">
-            <button type="button" class="chip" data-sf-form="sol" aria-pressed="true">Clave de Sol</button>
-            <button type="button" class="chip" data-sf-form="fa" aria-pressed="false">Clave de Fá</button>
-            <button type="button" class="chip" data-sf-form="do" aria-pressed="false">Clave de Dó</button>
-            <button type="button" class="chip" data-sf-form="piano" aria-pressed="false">Piano (Sol + Fá)</button>
+            <button type="button" class="chip" data-sf-form="melodia" aria-pressed="true">Melodia</button>
+            <button type="button" class="chip" data-sf-form="harmonia" aria-pressed="false">Harmonia</button>
+            <button type="button" class="chip" data-sf-form="mh" aria-pressed="false">Melodia + Harmonia</button>
           </div>
         </div>
+        <div class="field" id="sf-claves"></div>
         <div class="field"><span class="label">Tom <small>· o app desenha a armadura</small></span>
           <div class="row">
             <div class="group" role="group" aria-label="Maior ou menor"><button type="button" data-sf-mode="M" aria-pressed="true">Maior</button><button type="button" data-sf-mode="m" aria-pressed="false">Menor</button></div>
@@ -5312,7 +5312,7 @@ function sfSuggestUnit() {
   $('sf-uni').value = u.tipo; $('sf-dot').checked = u.ponto;
 }
 function openScoreForm() {
-  sf = { form: 'sol', mode: 'M', key: 'C', comp: '4/4' };
+  sf = { form: 'melodia', claves: ['sol', 'fa'], mode: 'M', key: 'C', comp: '4/4' };
   $('top-title').textContent = 'Nova partitura';
   $('sf-title').value = ''; $('sf-author').value = ''; $('sf-and').value = ''; $('sf-err').hidden = true;
   const opts = ['<option value="">Partituras (início)</option>'];
@@ -5357,8 +5357,15 @@ function sfPrevSvg(claves, n, c) {
   const H = topos[topos.length - 1] + 4 * SP + 7;
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;background:${f.papel};border-radius:6px" aria-hidden="true">${out}</svg>`;
 }
+/* Formação: Melodia (1 pauta), Harmonia (1 pauta) ou Melodia + Harmonia (2 pautas). Cada pauta tem a sua clave
+   (ex.: piano com clave de Sol nas duas mãos). Na pauta, tocar na clave também troca. */
+const SF_CLAVES = [['sol', 'Sol'], ['fa', 'Fá'], ['do', 'Dó']];
+const sfPautas = () => sf.form === 'mh' ? sf.claves.slice(0, 2) : [sf.claves[0]];
 function renderScoreForm() {
   document.querySelectorAll('[data-sf-form]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sfForm === sf.form)));
+  const rotulos = sf.form === 'mh' ? ['Clave da melodia', 'Clave da harmonia'] : [sf.form === 'harmonia' ? 'Clave da harmonia' : 'Clave da melodia'];
+  $('sf-claves').innerHTML = rotulos.map((r, i) => `<span class="label">${r}</span><div class="sf-chips" role="group" aria-label="${r}">` +
+    SF_CLAVES.map(([c, nome]) => `<button type="button" class="chip" data-sf-clave="${i}:${c}" aria-pressed="${sf.claves[i] === c}">${nome}</button>`).join('') + '</div>').join('');
   document.querySelectorAll('[data-sf-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sfMode === sf.mode)));
   const keys = sf.mode === 'M' ? SF_MAJ : SF_MIN;
   if (!keys.some(k => k[0] === sf.key)) { const i = (sf.mode === 'M' ? SF_MIN : SF_MAJ).findIndex(k => k[0] === sf.key); sf.key = keys[Math.max(0, i)][0]; }
@@ -5368,12 +5375,14 @@ function renderScoreForm() {
   document.querySelectorAll('[data-sf-comp]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sfComp === sf.comp)));
   $('sf-outro').hidden = sf.comp !== 'outro';
   const c = sfComp(), meter = c.simbolo === 'C' ? 'C' : c.simbolo === 'Cc' ? '¢' : `${c.num}/${c.den}`;
-  $('sf-prev').innerHTML = sfPrevSvg(sf.form === 'piano' ? ['sol', 'fa'] : [sf.form], n, c);
-  $('sf-prev').setAttribute('aria-label', `Prévia: ${sf.form === 'piano' ? 'piano, clave de Sol e de Fá' : 'clave de ' + { sol: 'Sol', fa: 'Fá', do: 'Dó' }[sf.form]}, ${tomNome(sf.key)}, compasso ${meter}`);
+  const ps = sfPautas(), nomeC = c2 => ({ sol: 'Sol', fa: 'Fá', do: 'Dó' }[c2]);
+  $('sf-prev').innerHTML = sfPrevSvg(ps, n, c);
+  $('sf-prev').setAttribute('aria-label', `Prévia: ${ps.length > 1 ? `melodia em clave de ${nomeC(ps[0])} e harmonia em clave de ${nomeC(ps[1])}` : (sf.form === 'harmonia' ? 'harmonia' : 'melodia') + ' em clave de ' + nomeC(ps[0])}, ${tomNome(sf.key)}, compasso ${meter}`);
 }
 $('v-scoreform').addEventListener('click', (e) => {
   let b;
-  if ((b = e.target.closest('[data-sf-form]'))) { sf.form = b.dataset.sfForm; renderScoreForm(); return; }
+  if ((b = e.target.closest('[data-sf-form]'))) { sf.form = b.dataset.sfForm; sf.claves = sf.form === 'harmonia' ? ['fa', 'fa'] : ['sol', 'fa']; renderScoreForm(); return; }   // padrão: melodia em Sol, harmonia em Fá
+  if ((b = e.target.closest('[data-sf-clave]'))) { const [i, cl] = b.dataset.sfClave.split(':'); sf.claves[+i] = cl; renderScoreForm(); return; }
   if ((b = e.target.closest('[data-sf-mode]'))) { sf.mode = b.dataset.sfMode; renderScoreForm(); return; }
   if ((b = e.target.closest('[data-sf-key]'))) { sf.key = b.dataset.sfKey; renderScoreForm(); return; }
   if ((b = e.target.closest('[data-sf-comp]'))) { sf.comp = b.dataset.sfComp; renderScoreForm(); sfSuggestUnit(); }
@@ -5387,7 +5396,7 @@ $('sf-form').addEventListener('submit', (e) => {
   if (!titulo) { $('sf-err').hidden = false; $('sf-title').focus(); return; }
   const and = parseInt($('sf-and').value, 10);
   const req = uid('r');
-  const pedido = { req, titulo, autor: $('sf-author').value.trim(), form: sf.form, tom: sf.key, comp: sfComp(), uni: { tipo: $('sf-uni').value, ponto: $('sf-dot').checked }, and: and >= 20 && and <= 300 ? and : null, pasta: $('sf-folder').value || null };
+  const pedido = { req, titulo, autor: $('sf-author').value.trim(), pautas: sfPautas(), papel: sf.form === 'mh' ? null : sf.form, form: sfPautas().length > 1 ? 'piano' : sfPautas()[0], tom: sf.key, comp: sfComp(), uni: { tipo: $('sf-uni').value, ponto: $('sf-dot').checked }, and: and >= 20 && and <= 300 ? and : null, pasta: $('sf-folder').value || null };
   try { localStorage.setItem('pauta.pedido', JSON.stringify(pedido)); } catch (er) {}
   openPauta({ nova: req });
 });

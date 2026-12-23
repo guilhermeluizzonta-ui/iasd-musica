@@ -34,7 +34,7 @@ Papéis: **Editor** (cadastra e organiza) e **Músico** (usa). O que vale só pa
 ## Editor da pauta (Pauta a Mão Livre)
 - **Músico:** a partitura escrita abre só para ver (Visualizar), sem Editar, sem a lista de músicas e sem mudar o nome. Só o editor escreve e edita.
 - Escrever notas à mão com a S Pen (semibreve a semicolcheia, acordes, pausas, acidentes, ponto/staccato, ligaduras, barra de compasso, barra de colcheias) ou arrastar da Biblioteca.
-- Ficha da música (formação Sol/Fá/Dó/piano, tom, compasso, unidade, andamento), nome das notas e cifra dos acordes, conferência do compasso (✓ / falta / passou).
+- Ficha da música (formação **Melodia / Harmonia / Melodia + Harmonia**, com a clave de cada pauta: Sol, Fá ou Dó; tom, compasso, unidade, andamento). Tocar na clave no começo de uma pauta troca a clave **só daquela pauta** (ex.: piano com clave de Sol nas duas mãos) ou a formação da linha, nome das notas e cifra dos acordes, conferência do compasso (✓ / falta / passou).
 - Linhas (+)/(−), páginas A4 automáticas, clave por linha, sistema de piano.
 - Ferramentas: Ponteiro, Caneta, Mover, Anotar, Borracha que varre (um Desfazer devolve o risco), Ajustar espaçamento, Desfazer, Biblioteca (favoritos, recentes, acordes prontos), Ensinar meu desenho, Editar/Visualizar, tela cheia, sol/lua da folha.
 - **Estudo** (botão etiqueta; em Visualizar, "Nomes das notas"): nota sozinha mostra o nome embaixo, todos na mesma linha (Fá♯ pela armadura e pelos acidentes do compasso); acorde mostra só a cifra em cima (C, G7, F♯°, Am/C); intervalo de 2 notas mostra os dois nomes em cima. Liga/desliga como as anotações e decide se sai no PDF.

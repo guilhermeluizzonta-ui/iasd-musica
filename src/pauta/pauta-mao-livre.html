@@ -144,7 +144,8 @@ body.so-ver .seg, body.so-ver #bMusica { display: none !important; }
 .menu-clave { position: fixed; z-index: 45; background: var(--barra); border: 1px solid var(--borda); border-radius: 12px; box-shadow: 0 8px 28px var(--sombra); padding: 10px; width: min(260px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 8px; }
 .menu-clave p { margin: 0; font-size: 13px; font-weight: 600; color: var(--suave); }
 .menu-ops { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.menu-ops button[data-f="piano"] { grid-column: 1 / -1; }
+.menu-form { grid-template-columns: 1fr 1fr; }
+.menu-form button[data-f="mh"] { grid-column: 1 / -1; }
 .menu-clave .menu-aviso { color: var(--erro); font-weight: 400; }
 .entrada-texto { position: fixed; z-index: 46; width: 220px; font: 600 15px/1.2 var(--f-ui); background: var(--barra); border: 2px solid currentColor; border-radius: 8px; padding: 6px 8px; }
 .barra-min { position: fixed; z-index: 30; top: calc(8px + env(safe-area-inset-top, 0px)); left: 8px; display: flex; gap: 6px; }
@@ -318,6 +319,8 @@ button:disabled { opacity: 0.45; cursor: default; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .chips label { display: flex; align-items: center; gap: 6px; border: 1px solid var(--borda); border-radius: 999px; padding: 8px 14px; cursor: pointer; font-weight: 600; font-size: 14px; }
 .chips input { accent-color: var(--acento); margin: 0; }
+.claves-ficha { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+.claves-ficha .campo { margin: 0; }
 .chips label:has(input:checked) { border-color: var(--acento); background: var(--acento-fundo); color: var(--acento-tx); }
 .linha2 { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; }
 .outro { display: flex; align-items: center; gap: 6px; font-weight: 600; }
@@ -498,7 +501,7 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
           <li>Um risco vertical atravessando a pauta fecha o compasso.</li>
           <li>Ligadura: um risco de uma nota até a outra.</li>
           <li>O (+) no fim da última linha cria outra; quando a folha enche, a próxima folha aparece sozinha.</li>
-          <li>Toque na clave no começo da linha para trocar (Sol, Fá, Dó ou piano).</li>
+          <li>Toque na clave no começo da pauta para trocar a clave (Sol, Fá ou Dó) ou a formação da linha (Melodia, Harmonia, Melodia + Harmonia).</li>
         </ul>
       </section>
       <section>
@@ -558,12 +561,17 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
 </div>
 
 <div id="menuClave" class="menu-clave" role="dialog" aria-labelledby="menuClaveTit" hidden>
-  <p id="menuClaveTit">Clave da linha</p>
+  <p id="menuClaveTit">Clave desta pauta</p>
   <div class="menu-ops">
-    <button type="button" data-f="sol">Sol</button>
-    <button type="button" data-f="fa">Fá</button>
-    <button type="button" data-f="do">Dó</button>
-    <button type="button" data-f="piano">Piano (Sol + Fá)</button>
+    <button type="button" data-c="sol">Sol</button>
+    <button type="button" data-c="fa">Fá</button>
+    <button type="button" data-c="do">Dó</button>
+  </div>
+  <p id="menuFormTit">Formação da linha</p>
+  <div class="menu-ops menu-form">
+    <button type="button" data-f="melodia">Melodia</button>
+    <button type="button" data-f="harmonia">Harmonia</button>
+    <button type="button" data-f="mh">Melodia + Harmonia</button>
   </div>
   <p id="menuClaveAviso" class="menu-aviso" hidden></p>
 </div>
@@ -589,10 +597,13 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
     <fieldset class="campo" id="fsForm">
       <legend>Formação</legend>
       <div class="chips">
-        <label><input type="radio" name="fForm" value="sol" checked> Clave de Sol</label>
-        <label><input type="radio" name="fForm" value="fa"> Clave de Fá</label>
-        <label><input type="radio" name="fForm" value="do"> Clave de Dó</label>
-        <label><input type="radio" name="fForm" value="piano"> Piano (Sol + Fá)</label>
+        <label><input type="radio" name="fForm" value="melodia" checked> Melodia</label>
+        <label><input type="radio" name="fForm" value="harmonia"> Harmonia</label>
+        <label><input type="radio" name="fForm" value="mh"> Melodia + Harmonia</label>
+      </div>
+      <div class="claves-ficha">
+        <label class="campo" id="fClaveRot0"><span id="fClaveTx0">Clave da melodia</span> <select id="fClave0"><option value="sol">Sol</option><option value="fa">Fá</option><option value="do">Dó</option></select></label>
+        <label class="campo" id="fClaveRot1"><span>Clave da harmonia</span> <select id="fClave1"><option value="sol">Sol</option><option value="fa">Fá</option><option value="do">Dó</option></select></label>
       </div>
     </fieldset>
     <p class="sub" id="fFormDica" hidden>Para mudar a clave de uma linha, toque na clave no começo dela.</p>
@@ -1011,7 +1022,7 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
         if (l === 0) x = desenharFormula(m.compasso, x, b);
         xFim = Math.max(xFim, x);
         // tocar na clave abre a escolha de clave da linha
-        mk('rect', { class: 'toque-clave', x: X0 - 3, y: t - 3, width: larg(C.glifo) + 4.5, height: 4 * SP + 6, 'data-linha': l }, camUi);
+        mk('rect', { class: 'toque-clave', x: X0 - 3, y: t - 3, width: larg(C.glifo) + 4.5, height: 4 * SP + 6, 'data-linha': l, 'data-pauta': p }, camUi);
       });
       L.inicio = xFim + 2.2;
       if (ln.pautas.length > 1) {
@@ -1886,7 +1897,7 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
     const t = e.target && e.target.closest ? e.target.closest('[data-acao], .toque-clave') : null;
     if (!t || !camUi.contains(t)) return false;
     e.preventDefault();
-    if (t.classList.contains('toque-clave')) abrirMenuClave(+t.getAttribute('data-linha'), e.clientX, e.clientY);
+    if (t.classList.contains('toque-clave')) abrirMenuClave(+t.getAttribute('data-linha'), e.clientX, e.clientY, +(t.getAttribute('data-pauta') || 0));
     else if (t.getAttribute('data-acao') === 'mais') adicionarLinha();
     else removerLinha();
     return true;
@@ -1900,7 +1911,8 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
   function adicionarLinha() {
     const m = M(); descartarPendente(); guardarDesfazer();
     const pagAntes = LAYOUT.length ? LAYOUT[LAYOUT.length - 1].pagina : 0;
-    m.linhas.push({ pautas: [...m.linhas[m.linhas.length - 1].pautas] }); // repete a linha anterior
+    const ant = m.linhas[m.linhas.length - 1];
+    m.linhas.push(Object.assign({ pautas: [...ant.pautas] }, ant.papel ? { papel: ant.papel } : {})); // repete a linha anterior
     renderizar(); gravar();
     const L = LAYOUT[LAYOUT.length - 1];
     avisar(L.pagina > pagAntes ? `<b>Folha ${L.pagina + 1} criada</b>, com a linha ${m.linhas.length}.` : `<b>Linha ${m.linhas.length}</b> criada.`, 'ok');
@@ -2935,36 +2947,70 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
   // ---------- Clave de cada linha ----------
   const menuClave = $('menuClave');
   let menuLinha = null, confirmaClave = null;
-  const formacaoDe = ps => (ps.length > 1 ? 'piano' : ps[0]);
-  function abrirMenuClave(l, cx, cy) {
-    menuLinha = l; confirmaClave = null; $('menuClaveAviso').hidden = true;
-    $('menuClaveTit').textContent = `Clave da linha ${l + 1}`;
-    const f = formacaoDe(M().linhas[l].pautas);
-    menuClave.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === f));
+  // Formação da linha: Melodia (1 pauta), Harmonia (1 pauta) ou Melodia + Harmonia (2 pautas, com chave).
+  // A clave de cada pauta é escolhida à parte (ex.: piano com clave de Sol nas duas mãos).
+  const NOME_CLAVE = { sol: 'Sol', fa: 'Fá', do: 'Dó' };
+  const NOME_FORM = { melodia: 'Melodia', harmonia: 'Harmonia', mh: 'Melodia + Harmonia' };
+  const formacaoDe = ln => (ln.pautas.length > 1 ? 'mh' : (ln.papel || (ln.pautas[0] === 'fa' ? 'harmonia' : 'melodia')));
+  const rotuloLinha = ln => ln.pautas.length > 1 ? `Melodia + Harmonia (${ln.pautas.map(c => NOME_CLAVE[c] || c).join(' + ')})` : `${NOME_FORM[formacaoDe(ln)]} · clave de ${NOME_CLAVE[ln.pautas[0]] || ln.pautas[0]}`;
+  let menuPauta = 0;
+  function abrirMenuClave(l, cx, cy, p = 0) {
+    const ln = M().linhas[l];
+    menuLinha = l; menuPauta = Math.min(p, ln.pautas.length - 1); confirmaClave = null; $('menuClaveAviso').hidden = true;
+    $('menuClaveTit').textContent = ln.pautas.length > 1 ? `Linha ${l + 1} · clave da ${menuPauta === 0 ? 'melodia (de cima)' : 'harmonia (de baixo)'}` : `Linha ${l + 1} · clave`;
+    menuClave.querySelectorAll('[data-c]').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === ln.pautas[menuPauta]));
+    menuClave.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === formacaoDe(ln)));
     menuClave.hidden = false;
     const w = menuClave.offsetWidth, h = menuClave.offsetHeight;
     menuClave.style.left = Math.min(Math.max(cx, 8), innerWidth - w - 8) + 'px';
     menuClave.style.top = Math.min(Math.max(cy + 12, 8), innerHeight - h - 8) + 'px';
   }
+  // Troca só a clave de uma pauta: as notas ficam no mesmo lugar e mudam de nome
+  function escolherClavePauta(c) {
+    const m = M(), l = menuLinha, ln = m.linhas[l], p = menuPauta;
+    if (ln.pautas[p] === c) { menuClave.hidden = true; return; }
+    guardarDesfazer();
+    ln.pautas = ln.pautas.slice(); ln.pautas[p] = c; if (l === 0 && p === 0) m.clave = c;
+    const tinhaNotas = itensDe(l, p).some(i => NOTA.has(i.tipo));
+    menuClave.hidden = true; renderizar(); gravar();
+    avisar(`<b>Linha ${l + 1}: clave de ${NOME_CLAVE[c]}${ln.pautas.length > 1 ? (p === 0 ? ' na melodia' : ' na harmonia') : ''}.</b>` + (tinhaNotas ? ' As notas ficaram no mesmo lugar; os nomes mudaram. Desfazer volta como era.' : ' As próximas linhas seguem esta.'), 'ok');
+  }
   function escolherClave(f) {
-    const m = M(), l = menuLinha, ln = m.linhas[l];
-    if (formacaoDe(ln.pautas) === f) { menuClave.hidden = true; return; }
-    const novas = f === 'piano' ? ['sol', 'fa'] : [f];
-    const perde = itensDe(l).filter(i => i.p >= novas.length && !BARRA.has(i.tipo));
+    if (f === 'piano') f = 'mh';   // nomes antigos (testes e músicas de antes): piano = Melodia + Harmonia
+    if (NOME_CLAVE[f]) {             // nome de clave: vira uma pauta só, com essa clave
+      const lnA = M().linhas[menuLinha];
+      if (lnA.pautas.length === 1) { menuPauta = 0; escolherClavePauta(f); return; }
+      escolherClave('melodia');
+      if (M().linhas[menuLinha].pautas.length === 1 && M().linhas[menuLinha].pautas[0] !== f) { M().linhas[menuLinha].pautas = [f]; if (menuLinha === 0) M().clave = f; renderizar(); gravar(); }
+      return;
+    }
+    const m = M(), l = menuLinha, ln = m.linhas[l], atual = formacaoDe(ln);
+    if (atual === f) { menuClave.hidden = true; return; }
+    // o que fica: Melodia guarda a pauta de cima; Harmonia guarda a de baixo; 1 pauta → 2 põe a atual no lugar do seu papel
+    let novas, mapa;   // mapa: pauta antiga → pauta nova (null = sai)
+    if (f === 'mh') {
+      if (atual === 'harmonia') { novas = ['sol', ln.pautas[0]]; mapa = [1]; }
+      else { novas = [ln.pautas[0], 'fa']; mapa = [0]; }
+    } else if (ln.pautas.length > 1) {
+      if (f === 'melodia') { novas = [ln.pautas[0]]; mapa = [0, null]; }
+      else { novas = [ln.pautas[1]]; mapa = [null, 0]; }
+    } else { novas = ln.pautas.slice(); mapa = [0]; }   // Melodia ↔ Harmonia numa pauta só: muda só o nome
+    const perde = itensDe(l).filter(i => !BARRA.has(i.tipo) && mapa[i.p || 0] == null);
     if (perde.length && confirmaClave !== f) {
       confirmaClave = f; $('menuClaveAviso').hidden = false;
-      $('menuClaveAviso').textContent = `A pauta de baixo tem ${perde.length} símbolo${perde.length > 1 ? 's, que serão apagados' : ', que será apagado'}. Toque de novo para confirmar.`;
+      $('menuClaveAviso').textContent = `A pauta ${f === 'melodia' ? 'de baixo (harmonia)' : 'de cima (melodia)'} tem ${perde.length} símbolo${perde.length > 1 ? 's, que serão apagados' : ', que será apagado'}. Toque de novo para confirmar.`;
       return;
     }
     guardarDesfazer();
     const ids = new Set(perde.map(i => i.id));
     m.itens = m.itens.filter(i => !ids.has(i.id) && !(i.tipo === 'ligadura' && (ids.has(i.a) || ids.has(i.b))));
-    const tinhaNotas = itensDe(l).some(i => NOTA.has(i.tipo));
-    ln.pautas = novas; if (l === 0) m.clave = novas[0];
+    for (const i of m.itens) if (i.l === l && i.p != null && mapa[i.p] != null) i.p = mapa[i.p];
+    ln.pautas = novas; if (novas.length > 1) delete ln.papel; else ln.papel = f;
+    if (l === 0) m.clave = novas[0];
     menuClave.hidden = true; renderizar(); gravar();
-    const nome = { sol: 'clave de Sol', fa: 'clave de Fá', do: 'clave de Dó', piano: 'piano (Sol + Fá)' }[f];
-    avisar(`<b>Linha ${l + 1}: ${nome}.</b>` + (tinhaNotas ? ' As notas ficaram no mesmo lugar; os nomes mudaram. Desfazer volta como era.' : ' As próximas linhas seguem esta.'), 'ok');
+    avisar(`<b>Linha ${l + 1}: ${rotuloLinha(ln)}.</b> As próximas linhas seguem esta. Toque na clave de cada pauta para trocar a clave.`, 'ok');
   }
+  menuClave.querySelectorAll('[data-c]').forEach(b => { b.onclick = () => escolherClavePauta(b.dataset.c); });
   menuClave.querySelectorAll('[data-f]').forEach(b => { b.onclick = () => escolherClave(b.dataset.f); });
   document.addEventListener('pointerdown', e => {
     if (!menuClave.hidden && !menuClave.contains(e.target) && !(e.target.closest && e.target.closest('.toque-clave'))) menuClave.hidden = true;
@@ -3026,7 +3072,7 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
     $('fErro').hidden = true;
     $('fTitulo').value = mus ? mus.titulo : '';
     $('fAutor').value = mus ? (mus.autor || '') : '';
-    document.querySelector('input[name="fForm"][value="sol"]').checked = true;
+    document.querySelector('input[name="fForm"][value="melodia"]').checked = true; clavesDaFicha(true);
     $('fsForm').hidden = !!mus; $('fFormDica').hidden = !mus;
     fTom.value = mus ? mus.tom : 'C';
     if (mus) {
@@ -3042,6 +3088,14 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
     janLista.hidden = true; janFicha.hidden = false;
     setTimeout(() => $('fTitulo').focus(), 30);
   }
+  // Ficha: a formação escolhe quantas pautas; cada pauta tem a sua clave (padrão: melodia em Sol, harmonia em Fá)
+  function clavesDaFicha(padrao) {
+    const f = (document.querySelector('input[name="fForm"]:checked') || {}).value || 'melodia';
+    $('fClaveTx0').textContent = f === 'harmonia' ? 'Clave da harmonia' : 'Clave da melodia';
+    $('fClaveRot1').hidden = f !== 'mh';
+    if (padrao) { $('fClave0').value = f === 'harmonia' ? 'fa' : 'sol'; $('fClave1').value = 'fa'; }
+  }
+  document.querySelectorAll('input[name="fForm"]').forEach(r => r.addEventListener('change', () => clavesDaFicha(true)));
   function fecharFicha() { if (DO_APP && !M()) { voltarAoApp(); return; } if (obrigatoria()) return; janFicha.hidden = true; }
   $('ficha').addEventListener('submit', e => {
     e.preventDefault();
@@ -3058,8 +3112,8 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
     if (modoFicha === 'editar' && M()) Object.assign(M(), dados);
     else {
       const f = document.querySelector('input[name="fForm"]:checked').value;
-      const pautas = f === 'piano' ? ['sol', 'fa'] : [f];
-      const m = { id: novoId(), ...dados, clave: pautas[0], linhas: [{ pautas }], itens: [], anot: [] };
+      const pautas = f === 'mh' ? [$('fClave0').value, $('fClave1').value] : [$('fClave0').value];
+      const m = { id: novoId(), ...dados, clave: pautas[0], linhas: [Object.assign({ pautas }, f === 'mh' ? {} : { papel: f })], itens: [], anot: [] };
       if (PASTA_APP !== undefined) m.pasta = PASTA_APP; // pasta de Partituras onde foi criada
       banco.musicas.push(m); banco.atual = m.id; pilha = [];
       if (banco.musicas.length === 1 && !banco.guiaNaoMostrar) setTimeout(() => mostrarGuia(true), 50); // primeira vez: abre o tutorial
@@ -3087,7 +3141,7 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
       if (m.id === banco.atual) b.setAttribute('aria-current', 'true');
       const c = m.compasso;
       const nNotas = m.itens.filter(i => NOTA.has(i.tipo)).length;
-      b.innerHTML = `<span class="t"></span><span class="m">${tomDe(m.tom)[1]} · ${c.simbolo === 'C' ? 'C' : c.simbolo === 'Cc' ? 'C cortado' : c.num + '/' + c.den} · ${m.linhas[0].pautas.length > 1 ? 'piano' : 'clave de ' + { sol: 'Sol', fa: 'Fá', do: 'Dó' }[m.linhas[0].pautas[0]]} · ${m.linhas.length} linha${m.linhas.length > 1 ? 's' : ''} · ${nNotas} nota${nNotas === 1 ? '' : 's'}${m.id === banco.atual ? ' · aberta' : ''}</span>`;
+      b.innerHTML = `<span class="t"></span><span class="m">${tomDe(m.tom)[1]} · ${c.simbolo === 'C' ? 'C' : c.simbolo === 'Cc' ? 'C cortado' : c.num + '/' + c.den} · ${rotuloLinha(m.linhas[0])} · ${m.linhas.length} linha${m.linhas.length > 1 ? 's' : ''} · ${nNotas} nota${nNotas === 1 ? '' : 's'}${m.id === banco.atual ? ' · aberta' : ''}</span>`;
       b.querySelector('.t').textContent = m.titulo;
       b.onclick = () => { descartarPendente(); banco.atual = m.id; pilha = []; renderizar(); gravar(); janLista.hidden = true; avisar(`<b>${m.titulo}</b> aberta.`); };
       li.appendChild(b); ul.appendChild(li);
@@ -3531,10 +3585,10 @@ const Som = (() => {
   if (DO_APP && PEDIDO.req) { // a ficha foi preenchida no app (design aprovado em 14/10): cria a música direto
     let p = null; try { p = JSON.parse(localStorage.getItem('pauta.pedido')); } catch (e) {}
     if (p && p.req === PEDIDO.req) {
-      const pautas = p.form === 'piano' ? ['sol', 'fa'] : [p.form || 'sol'];
+      const pautas = Array.isArray(p.pautas) && p.pautas.length ? p.pautas.slice(0, 2) : p.form === 'piano' ? ['sol', 'fa'] : [p.form || 'sol'];   // p.pautas: app novo; p.form: app antigo
       const m = { id: novoId(), titulo: p.titulo || 'Nova partitura', autor: p.autor || '', tom: p.tom || 'C',
         compasso: p.comp || { num: 4, den: 4, simbolo: '' }, unidade: p.uni || { tipo: 'seminima', ponto: false }, andamento: p.and || null,
-        clave: pautas[0], linhas: [{ pautas }], itens: [], anot: [], pasta: p.pasta || null, criadaApp: Date.now() };
+        clave: pautas[0], linhas: [Object.assign({ pautas }, pautas.length === 1 && p.papel ? { papel: p.papel } : {})], itens: [], anot: [], pasta: p.pasta || null, criadaApp: Date.now() };
       banco.musicas.push(m); banco.atual = m.id; pilha = [];
       try { localStorage.removeItem('pauta.pedido'); } catch (e) {}
       gravar();
