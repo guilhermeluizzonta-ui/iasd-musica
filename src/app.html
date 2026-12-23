@@ -203,7 +203,10 @@ details.howto summary { cursor: pointer; font-weight: 600; color: var(--accent);
 .crumbs .sep { color: var(--muted); }
 .folder-ico { color: var(--gold); }
 html.is-light .folder-ico { color: #8A6400; }
-.pac-list { max-height: 50vh; overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; }
+#pac-box { scroll-margin-top: calc(70px + env(safe-area-inset-top, 0px)); }
+.pac-g { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 8px 0 2px; }
+.pac-g strong { margin-right: auto; }
+.pac-list { max-height: 40vh; overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; }
 .pac-item { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
 .pac-item:last-child { border-bottom: 0; }
 .pac-item input { width: 22px; height: 22px; flex: none; accent-color: var(--accent); }
@@ -1016,7 +1019,7 @@ body.cc-dragging { user-select: none; -webkit-user-select: none; }
         <input class="input" id="pdf-q" type="search" placeholder="Buscar partitura ou cifra ligada">
       </div>
       <input type="file" id="pdf-file" accept="application/pdf,.pdf" multiple hidden>
-      <input type="file" id="pac-file" hidden>
+      <div class="box" id="pac-box" hidden></div>
       <div class="box" id="pdf-box" hidden></div>
       <div class="sync-row" id="pdf-sync-row" data-tipscope hidden>
         <p class="hint" id="pdf-sync-st" aria-live="polite"></p>
@@ -1428,6 +1431,7 @@ body.cc-dragging { user-select: none; -webkit-user-select: none; }
     </section>
   </main>
 
+  <input type="file" id="pac-file" hidden>
   <div class="fab-wrap" id="fab-wrap" hidden>
     <div class="fab-menu" id="fab-menu" role="menu" aria-label="Adicionar">
       <button type="button" role="menuitem" id="fab-create" class="fab-primary"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h12M3 10h9M3 15h7"/><path d="M14.5 19.5l-1 3 3-1 6.2-6.2a1.4 1.4 0 0 0-2-2z"/></svg>Criar cifra</button>
@@ -1435,8 +1439,8 @@ body.cc-dragging { user-select: none; -webkit-user-select: none; }
       <button type="button" role="menuitem" id="fab-score" class="fab-primary" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h14M2 8h11M2 12h9M2 16h7M2 20h6"/><path d="M13.5 19.5l-1 3 3-1 7.2-7.2a1.4 1.4 0 0 0-2-2z"/></svg>Criar partitura</button>
       <button type="button" role="menuitem" id="fab-folder" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"></path></svg>Nova pasta</button>
       <button type="button" role="menuitem" id="fab-pdf" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"></path></svg>Importar PDF</button>
-      <button type="button" role="menuitem" id="fab-receber" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 6v8M9 11l3 3 3-3"/></svg>Receber partituras</button>
-      <button type="button" role="menuitem" id="fab-enviar" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>Enviar partituras</button>
+      <button type="button" role="menuitem" id="fab-receber" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 6v8M9 11l3 3 3-3"/></svg>Receber</button>
+      <button type="button" role="menuitem" id="fab-enviar" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>Enviar</button>
       <button type="button" role="menuitem" id="fab-import"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"></path></svg>Importar arquivo</button>
     </div>
     <button type="button" class="fab" id="fab" aria-label="Adicionar cifra" aria-haspopup="menu" aria-expanded="false" aria-controls="fab-menu"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
@@ -1865,7 +1869,7 @@ function go(name, params = {}) {
   $('fab-wrap').classList.toggle('single', name === 'listas');   // pastas: todos organizam as suas
   $('fab').setAttribute('aria-label', name === 'partituras' ? 'Importar partituras em PDF' : name === 'listas' ? 'Nova lista' : 'Adicionar cifra');
   const inPdf = name === 'partituras';
-  ['fab-create', 'fab-new', 'fab-import'].forEach(i => $(i).hidden = inPdf); if (db.role !== 'editor') $('fab-create').hidden = $('fab-new').hidden = true; $('fab-folder').hidden = !inPdf; $('fab-pdf').hidden = !inPdf; $('fab-receber').hidden = !inPdf; $('fab-enviar').hidden = !inPdf; $('fab-score').hidden = !inPdf;   // todos importam os PDFs que têm no aparelho
+  ['fab-create', 'fab-new', 'fab-import'].forEach(i => $(i).hidden = inPdf); if (db.role !== 'editor') $('fab-create').hidden = $('fab-new').hidden = true; $('fab-folder').hidden = !inPdf; $('fab-pdf').hidden = !inPdf; $('fab-receber').hidden = $('fab-enviar').hidden = !inPdf && name !== 'cifras'; $('fab-score').hidden = !inPdf;   // todos importam os PDFs que têm no aparelho
   if (TITLES[name]) $('top-title').textContent = TITLES[name];
   if (name === 'inicio') renderWelcome();
   if (name === 'devocional') renderDevocional(params);
@@ -2134,7 +2138,7 @@ rowMenu.className = 'row-menu'; rowMenu.setAttribute('role', 'menu'); rowMenu.hi
 document.body.appendChild(rowMenu);
 function openRowMenu(btn) {
   const id = btn.dataset.more;
-  rowMenu.innerHTML = `<button type="button" role="menuitem" data-rm-edit="${esc(id)}">Editar</button><button type="button" role="menuitem" data-rm-share="${esc(id)}">Compartilhar</button><button type="button" role="menuitem" class="danger" data-rm-del="${esc(id)}">Excluir</button>`;
+  rowMenu.innerHTML = `<button type="button" role="menuitem" data-rm-edit="${esc(id)}">Editar</button><button type="button" role="menuitem" data-rm-share="${esc(id)}">Compartilhar</button><button type="button" role="menuitem" data-rm-env="${esc(id)}">Enviar para outro aparelho…</button><button type="button" role="menuitem" class="danger" data-rm-del="${esc(id)}">Excluir</button>`;
   rowMenu.hidden = false;
   const r = btn.getBoundingClientRect();
   rowMenu.style.top = (r.bottom + window.scrollY + 4) + 'px';
@@ -2203,6 +2207,7 @@ document.addEventListener('click', (e) => {
   if (more) { e.stopPropagation(); rowMenu.hidden ? openRowMenu(more) : closeRowMenu(); return; }
   const ed1 = e.target.closest('[data-rm-edit]');
   if (ed1) { closeRowMenu(); go('editor', { id: ed1.dataset.rmEdit }); return; }
+  const env = e.target.closest('[data-rm-env]'); if (env) { closeRowMenu(); if (route.name !== 'cifras') go('cifras'); pacEnviar([env.dataset.rmEnv]); return; }
   const sh = e.target.closest('[data-rm-share]');
   if (sh) { closeRowMenu(); shareSong(sh.dataset.rmShare); return; }
   const del = e.target.closest('[data-rm-del]');
@@ -3028,7 +3033,7 @@ function ensureFolder(names) {   // cria (se faltar) o caminho de pastas e devol
   }
   return pid;
 }
-function openFolder(id) { pdfFolder = id || null; $('pdf-q').value = ''; $('pdf-box').hidden = true; go('partituras', { folder: pdfFolder }); }
+function openFolder(id) { pdfFolder = id || null; $('pdf-q').value = ''; $('pdf-box').hidden = true; $('pac-box').hidden = true; go('partituras', { folder: pdfFolder }); }
 
 /* Lista: pastas primeiro, depois as partituras da pasta. Com busca, procura em todas as pastas. */
 const scoreRow = (sc, showPath) => {
@@ -3242,11 +3247,12 @@ $('pdf-box').addEventListener('click', async (e) => {
   toast(`${n} ${n === 1 ? 'partitura importada' : 'partituras importadas'}${bad.length ? `, ${bad.length} com problema` : ''}.`);
 });
 
-/* ---------- Enviar e receber partituras por arquivo (.iasd) ----------
+/* ---------- Enviar e receber partituras e cifras por arquivo (.iasd) ----------
    Um arquivo só, sem servidor: a pessoa envia pelo Quick Share, WhatsApp, pendrive… e o outro aparelho recebe pelo +.
    Formato: "IASDMUS1" + tamanho do cabeçalho (uint32) + cabeçalho em JSON + os PDFs, um depois do outro.
-   Vão as partituras criadas na Pauta e os PDFs que não estão no acervo do Drive (os do acervo cada aparelho baixa).
-   Versões: cada partitura da Pauta leva `hist`, os resumos do conteúdo que já saíram ou chegaram por arquivo. Com isso o
+   Vão as partituras criadas na Pauta e os PDFs que não estão no acervo do Drive (os do acervo cada aparelho baixa),
+   e as cifras da pessoa. Cifra da biblioteca do Drive só entra se foi mudada aqui ou tem anotação.
+   Versões: cada partitura da Pauta e cada cifra levam `hist`, os resumos do conteúdo que já saíram ou chegaram por arquivo. Com isso o
    aparelho sabe se o que chegou continua o que ele tem (atualiza), é mais antigo (ignora) ou mudou dos dois lados (cópia). */
 const PAC_MAGIC = 'IASDMUS1', PAC_EXT = '.iasd', PAC_ID = /^[\w-]{1,80}$/;
 const PAC_FORA_HASH = ['id', 'dono', 'pasta', 'hist', 'copiaDe', 'copiaHash', 'criadaApp', 'anot', 'timbre'];
@@ -3265,38 +3271,54 @@ function pacHash(m) {
 }
 const pacHist = (m) => (Array.isArray(m.hist) ? m.hist : []).filter(x => typeof x === 'string').slice(-30);
 const pacPode = (sc) => !!sc && (sc.kind === 'pauta' || (sc.local && (!sc.catId || sc.fora)));
-const pacN = (n) => `${n} ${n === 1 ? 'partitura' : 'partituras'}`;
+const pacN = (n) => `${n} ${n === 1 ? 'partitura' : 'partituras'}`, pacC = (n) => `${n} ${n === 1 ? 'cifra' : 'cifras'}`;
+const pacNC = (n, c) => [n ? pacN(n) : '', c ? pacC(c) : ''].filter(Boolean).join(' e ') || 'nada';
+/* Cifras: o conteúdo é título, artista e texto */
+const cifHash = (s) => pacHash({ titulo: s.title || '', artista: s.artist || '', texto: String(s.text || '').trim() });
+const cifMudada = (s) => !s.lib || s.updated > (s.lib.at || 0) + 1000;   // da biblioteca e nunca editada: o outro aparelho baixa
+const cifPode = (s) => !!s && !s.archived && !s.tour && (cifMudada(s) || !!notes['c:' + s.id] || !!notes['c:' + s.id + '|rot']);
+/* A caixa de enviar e receber é uma só e aparece na tela aberta (Partituras ou Cifras) */
+function pacAbre() {
+  $(route.name === 'cifras' ? 'bulk-box' : 'pdf-box').before($('pac-box')); $('pdf-box').hidden = true; $('bulk-box').hidden = true;
+  $('pac-box').hidden = false; $('pac-box').scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
 
-/* Enviar: escolher o que vai */
+/* Enviar: escolher o que vai. ids = só estas; sem ids, vêm marcadas todas as do tipo da tela (partituras ou cifras) */
 function pacEnviar(ids) {
   pdfItems = []; pacRec = null;
-  const todas = (db.scores || []).filter(pacPode);
-  if (!todas.length) { toast('Ainda não há partituras suas para enviar. As do acervo do Drive cada aparelho baixa.'); return; }
-  pacItens = todas.map(sc => ({ sc, on: !ids || ids.includes(sc.id), onde: sc.folderId ? folderLabel(sc.folderId) : '' }))
-    .sort((a, b) => a.onde.localeCompare(b.onde, 'pt-BR', { numeric: true }) || byTitle(a.sc, b.sc));
+  const cif = route.name === 'cifras';
+  const parts = (db.scores || []).filter(pacPode).map(sc => ({ g: 'p', sc, title: sc.title, on: ids ? ids.includes(sc.id) : !cif, onde: sc.folderId ? folderLabel(sc.folderId) : '' }))
+    .sort((a, b) => a.onde.localeCompare(b.onde, 'pt-BR', { numeric: true }) || byTitle(a, b));
+  const cifs = db.songs.filter(s => cifPode(s) || (ids && ids.includes(s.id))).map(s => ({ g: 'c', s, title: s.title, on: ids ? ids.includes(s.id) : cif, onde: s.artist || '' })).sort(byTitle);
+  pacItens = cif ? cifs.concat(parts) : parts.concat(cifs);
+  if (!pacItens.length) { toast('Ainda não há partituras nem cifras suas para enviar. As do Drive cada aparelho baixa.'); return; }
   if (ids) pacItens = pacItens.filter(x => x.on).concat(pacItens.filter(x => !x.on));
-  renderPacEnviar();
-  $('pdf-box').hidden = false; $('pdf-box').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  renderPacEnviar(); pacAbre();
 }
 function renderPacEnviar() {
-  $('pdf-box').innerHTML = `<p class="sec-title">Enviar partituras</p>
-    <p class="hint">O app junta as partituras marcadas num arquivo. Envie por Quick Share, WhatsApp ou outro app. No outro aparelho, abra Partituras, toque no + e depois em Receber partituras.</p>
-    <div class="row"><button type="button" class="btn" id="pac-tudo">Marcar todas</button><button type="button" class="btn" id="pac-nada">Desmarcar todas</button></div>
-    <div class="pac-list">${pacItens.map((x, i) => `<label class="pac-item"><input type="checkbox" data-pac="${i}" ${x.on ? 'checked' : ''}><span><strong>${esc(x.sc.title)}</strong><span class="hint">${esc([x.sc.kind === 'pauta' ? 'Criada no app' : 'PDF' + (x.sc.size ? ' · ' + fmtSize(x.sc.size) : ''), x.onde].filter(Boolean).join(' · '))}</span></span></label>`).join('')}</div>
+  const grupo = (g, nome) => {
+    const its = pacItens.map((x, i) => ({ x, i })).filter(o => o.x.g === g); if (!its.length) return '';
+    return `<div class="pac-g"><strong>${nome} (${its.length})</strong><button type="button" class="link" data-pac-g="${g}" data-on="1">Marcar todas</button><button type="button" class="link" data-pac-g="${g}">Desmarcar</button></div>
+    <div class="pac-list">${its.map(({ x, i }) => `<label class="pac-item"><input type="checkbox" data-pac="${i}" ${x.on ? 'checked' : ''}><span><strong>${esc(x.title)}</strong><span class="hint">${esc([g === 'c' ? '' : x.sc.kind === 'pauta' ? 'Criada no app' : 'PDF' + (x.sc.size ? ' · ' + fmtSize(x.sc.size) : ''), x.onde].filter(Boolean).join(' · '))}</span></span></label>`).join('')}</div>`;
+  };
+  const gs = [['p', 'Partituras'], ['c', 'Cifras']]; if (pacItens[0].g === 'c') gs.reverse();
+  $('pac-box').innerHTML = `<p class="sec-title">Enviar para outro aparelho</p>
+    <p class="hint">O app junta o que estiver marcado num arquivo. Envie por Quick Share, WhatsApp ou outro app. No outro aparelho, abra Partituras ou Cifras, toque no + e depois em Receber.</p>
+    ${gs.map(x => grupo(...x)).join('')}
     <p class="hint" id="pac-soma" aria-live="polite"></p>
     <div class="row"><button type="button" class="btn primary" data-pac-go="meu">Para outro aparelho meu</button><button type="button" class="btn primary" data-pac-go="colega">Para um colega</button><button type="button" class="btn" id="pac-cancel">Cancelar</button></div>
-    <p class="hint">Para outro aparelho seu, as suas anotações vão junto. Para um colega, não vão. A partitura continua de quem criou: quem é músico só visualiza a dos outros.</p>`;
+    <p class="hint">Para outro aparelho seu, vão junto as suas anotações, as favoritas e o tom de cada cifra. Para um colega, não vão. A partitura continua de quem criou: quem é músico só visualiza a dos outros. O que é do acervo do Drive cada aparelho baixa.</p>`;
   pacSoma();
 }
 function pacSoma() {
-  const on = pacItens.filter(x => x.on), tam = on.reduce((t, x) => t + (x.sc.kind === 'pauta' ? 0 : x.sc.size || 0), 0);
-  $('pac-soma').textContent = `${pacN(on.length)}${tam ? ' · cerca de ' + fmtSize(tam) : ''}`;
+  const on = pacItens.filter(x => x.on), pt = on.filter(x => x.g === 'p'), tam = pt.reduce((t, x) => t + (x.sc.kind === 'pauta' ? 0 : x.sc.size || 0), 0);
+  $('pac-soma').textContent = on.length ? `${pacNC(pt.length, on.length - pt.length)}${tam ? ' · cerca de ' + fmtSize(tam) : ''}` : 'Nada marcado.';
   document.querySelectorAll('[data-pac-go]').forEach(b => { b.disabled = !on.length; });
 }
 /* Monta o arquivo. meu = para outro aparelho da mesma pessoa (com as anotações) */
-async function pacMontar(scs, meu) {
+async function pacMontar(scs, meu, cifs = []) {
   const b = pautaBanco(), eu = (db.user && db.user.email) || '';
-  const cab = { v: 1, de: (db.user && db.user.name) || '', em: Date.now(), meu: !!meu, pautas: [], pdfs: [], notas: {} }, blobs = [], falhas = [];
+  const cab = { v: cifs.length ? 2 : 1, de: (db.user && db.user.name) || '', em: Date.now(), meu: !!meu, pautas: [], pdfs: [], cifras: [], notas: {} }, blobs = [], falhas = [];
   const caminho = (sc) => folderPath(sc.folderId).map(f => f.name);
   let mudou = false;
   for (const sc of scs) {
@@ -3315,11 +3337,21 @@ async function pacMontar(scs, meu) {
       if (meu && notes['p:' + sc.id]) cab.notas['p:' + sc.id] = notes['p:' + sc.id];
     }
   }
+  for (const s of cifs) {
+    const h = cifHash(s), hist = pacHist(s); if (hist[hist.length - 1] !== h) { s.hist = hist.filter(x => x !== h).concat(h); save(); }
+    const c = { id: s.id, title: s.title, artist: s.artist || '', source: s.source || '', text: s.text, hist: pacHist(s), created: s.created, updated: s.updated }; if (s.lib) c.lib = s.lib; if (s.dono) c.dono = s.dono;
+    if (meu) {   // o que é da pessoa: favorita, tom, capotraste, instrumento e andamento
+      const v = db.view[s.id] || {}; c.eu = { fav: isFav(s.id), view: {} }; ['shift', 'capo', 'inst', 'simplify'].forEach(k => { if (v[k] != null) c.eu.view[k] = v[k]; });
+      if (db.tempos && db.tempos[s.id]) c.eu.tempo = db.tempos[s.id];
+      ['c:' + s.id, 'c:' + s.id + '|rot'].forEach(k => { if (notes[k]) cab.notas[k] = notes[k]; });
+    }
+    cab.cifras.push(c);
+  }
   // anotações feitas nos PDFs do acervo: o PDF o outro aparelho baixa, a anotação vai daqui
   if (meu) (db.scores || []).filter(x => x.catId && notes['p:' + x.id]).forEach(x => { cab.notas['p:' + x.id] = notes['p:' + x.id]; });
   if (mudou) { try { localStorage.setItem(PAUTA_KEY, JSON.stringify(b)); } catch (e) {} syncPautas(); }
   const j = new TextEncoder().encode(JSON.stringify(cab)), n = new DataView(new ArrayBuffer(4)); n.setUint32(0, j.length);
-  return { blob: new Blob([PAC_MAGIC, n.buffer, j].concat(blobs), { type: 'application/octet-stream' }), n: cab.pautas.length + cab.pdfs.length, falhas };
+  return { blob: new Blob([PAC_MAGIC, n.buffer, j].concat(blobs), { type: 'application/octet-stream' }), n: cab.pautas.length + cab.pdfs.length, nc: cab.cifras.length, falhas };
 }
 const blobB64 = (bl) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => rej(r.error); r.readAsDataURL(bl); });
 async function pacEntregar(blob, name) {
@@ -3333,7 +3365,7 @@ async function pacEntregar(blob, name) {
       const o = { path, data: await blobB64(blob.slice(i, i + P)), directory: 'CACHE' };
       if (!i) uri = (await FS.writeFile(Object.assign(o, { recursive: true }))).uri; else await FS.appendFile(o);
     }
-    try { await SH.share({ title: name, text: 'Partituras do app IASD Música. No app: Partituras, + e Receber partituras.', files: [uri], dialogTitle: 'Enviar as partituras' }); }
+    try { await SH.share({ title: name, text: 'Arquivo do app IASD Música. No app: Partituras ou Cifras, + e Receber.', files: [uri], dialogTitle: 'Enviar para outro aparelho' }); }
     catch (e) { if (!/cancel/i.test(String(e && (e.message || e)))) throw e; return false; }
     return true;
   }
@@ -3352,17 +3384,37 @@ async function pacLer(file) {
   if (12 + n > file.size) throw new Error('incompleto');
   let c; try { c = JSON.parse(await file.slice(12, 12 + n).text()); } catch (e) { throw new Error('formato'); }
   if (!c || !Array.isArray(c.pautas) || !Array.isArray(c.pdfs)) throw new Error('formato');
-  if (c.v > 1) throw new Error('versao');
+  if (c.v > 2) throw new Error('versao');
   const pasta = (p) => (Array.isArray(p) ? p : []).map(x => String(x).trim().slice(0, 60)).filter(Boolean).slice(0, 20);
   let pos = 12 + n;
   c.pdfs.forEach(p => { const tam = Number(p.tam); if (!(tam > 0) || !PAC_ID.test(p.id)) throw new Error('formato'); p.pos = pos; pos += tam; p.pasta = pasta(p.pasta); });
   if (pos > file.size) throw new Error('incompleto');
   c.pautas = c.pautas.filter(x => x && x.m && PAC_ID.test(x.m.id) && Array.isArray(x.m.itens));
   c.pautas.forEach(x => { x.m.titulo = String(x.m.titulo || 'Partitura').slice(0, 200); x.pasta = pasta(x.pasta); });
+  c.cifras = (Array.isArray(c.cifras) ? c.cifras : []).filter(x => x && PAC_ID.test(x.id) && typeof x.text === 'string');
+  c.cifras.forEach(x => { x.title = String(x.title || 'Sem título').slice(0, 200); x.artist = String(x.artist || '').slice(0, 200); if (!x.lib || typeof x.lib.id !== 'string') delete x.lib; });
   c.notas = c.notas && typeof c.notas === 'object' ? c.notas : {};
   return c;
 }
-/* O que fazer com cada partitura que chegou */
+/* Cifra que chegou × cifras daqui: pelo id, pelo arquivo da biblioteca ou pelo conteúdo (a mesma cifra importada nos dois aparelhos) */
+function pacPlanoCifras(c) {
+  const hs = new Map(db.songs.filter(s => !s.tour).map(s => [s, cifHash(s)])), todas = [...hs.keys()].sort((a, b) => !!a.archived - !!b.archived);
+  return c.cifras.map(x => {
+    const h = cifHash(x), hist = pacHist(x);
+    let local = todas.find(s => s.id === x.id) || (x.lib && todas.find(s => s.lib && s.lib.id === x.lib.id)) || todas.find(s => hs.get(s) === h) || todas.find(s => hist.includes(hs.get(s)));
+    let st = 'nova';
+    if (local) {
+      const hl = hs.get(local);
+      if (hl === h) st = 'igual';
+      else if (hist.includes(hl) || (x.lib && local.lib && !cifMudada(local))) st = 'atualiza';
+      else if (pacHist(local).includes(h)) st = 'antiga';
+      else { const cp = todas.find(s => s.copiaDe === x.id && s.copiaHash === h); st = cp ? 'igual' : 'copia'; if (cp) local = cp; }
+      if (local.archived && (st === 'igual' || st === 'antiga')) st = 'volta';
+    }
+    return { tipo: 'cifra', x, h, st, title: x.title, local: local ? local.id : null };
+  });
+}
+/* O que fazer com cada item que chegou */
 function pacPlano(c) {
   const ms = pautaBanco().musicas || [], plano = [];
   c.pautas.forEach(x => {
@@ -3382,20 +3434,21 @@ function pacPlano(c) {
       || (db.scores || []).find(s => s.kind !== 'pauta' && s.local && p.file && s.file === p.file && s.size === p.tam);
     plano.push({ tipo: 'pdf', x: p, st: !mesmo ? 'nova' : mesmo.local ? 'igual' : 'completa', id: mesmo ? mesmo.id : null, title: String(p.title || 'Partitura') });
   });
-  return plano;
+  return plano.concat(pacPlanoCifras(c));
 }
-const PAC_ST = { nova: ['ok', 'Nova'], completa: ['ok', 'Nova'], atualiza: ['ok', 'Versão mais nova: atualiza a deste aparelho'], igual: ['', 'Já está neste aparelho'], antiga: ['', 'A deste aparelho é mais nova: fica como está'], copia: ['', 'Mudou nos dois aparelhos: entra como cópia'] };
+const PAC_ST = { nova: ['ok', 'Nova'], completa: ['ok', 'Nova'], atualiza: ['ok', 'Versão mais nova: atualiza a deste aparelho'], igual: ['', 'Já está neste aparelho'], antiga: ['', 'A deste aparelho é mais nova: fica como está'], copia: ['', 'Mudou nos dois aparelhos: entra como cópia'], volta: ['ok', 'Está na lixeira: volta para Cifras'] }, PAC_FAZ = ['nova', 'completa', 'atualiza', 'copia', 'volta'];
 const pacQuantas = (pl, ...st) => pl.filter(x => st.includes(x.st)).length;
 function renderPacReceber() {
-  const { c, plano } = pacRec, nn = pacQuantas(plano, 'nova', 'completa'), na = pacQuantas(plano, 'atualiza'), nc = pacQuantas(plano, 'copia');
-  const temNotas = Object.keys(c.notas).length > 0 || c.pautas.some(x => (x.m.anot || []).length);
-  const faz = nn + na + nc;
-  $('pdf-box').innerHTML = `<p class="sec-title">Receber partituras</p>
-    <h2 style="margin:0; font-size:20px">${pacN(plano.length)}${c.de ? ' de ' + esc(c.de) : ''}</h2>
-    <p class="hint">${[`${nn} ${nn === 1 ? 'nova' : 'novas'}`, na ? `${na} para atualizar` : '', nc ? `${nc} como cópia` : '', plano.length - faz ? `${plano.length - faz} sem mudança` : ''].filter(Boolean).join(' · ')}${temNotas ? ' · com anotações' : ''}. Nada deste aparelho é apagado.</p>
-    <div class="pac-list">${plano.map(p => `<div class="pac-item"><span><strong>${esc(p.title)}</strong><span class="hint">${esc(p.x.pasta.join(' › '))}</span><span class="imp-st ${PAC_ST[p.st][0]}" style="padding:0">${PAC_ST[p.st][1]}</span></span></div>`).join('')}</div>
-    <div class="row"><button type="button" class="btn primary" id="pac-receber" ${faz || temNotas ? '' : 'disabled'}>${faz ? 'Receber ' + pacN(faz) : temNotas ? 'Receber as anotações' : 'Nada novo para receber'}</button><button type="button" class="btn" id="pac-cancel">Cancelar</button></div>`;
-  $('pdf-box').hidden = false;
+  const { c, plano } = pacRec, nn = pacQuantas(plano, 'nova', 'completa', 'volta'), na = pacQuantas(plano, 'atualiza'), nc = pacQuantas(plano, 'copia');
+  const temNotas = Object.keys(c.notas).length > 0 || c.pautas.some(x => (x.m.anot || []).length) || c.cifras.some(x => x.eu);
+  const faz = nn + na + nc, ehC = (p) => p.tipo === 'cifra', cont = (l) => pacNC(l.filter(p => !ehC(p)).length, l.filter(ehC).length);
+  const linha = (p) => `<div class="pac-item"><span><strong>${esc(p.title)}</strong><span class="hint">${esc(ehC(p) ? p.x.artist : p.x.pasta.join(' › '))}</span><span class="imp-st ${PAC_ST[p.st][0]}" style="padding:0">${PAC_ST[p.st][1]}</span></span></div>`;
+  const grupo = (nome, l) => l.length ? `<div class="pac-g"><strong>${nome} (${l.length})</strong></div><div class="pac-list">${l.map(linha).join('')}</div>` : '';
+  $('pac-box').innerHTML = `<p class="sec-title">Receber de outro aparelho</p>
+    <h2 style="margin:0; font-size:20px">${cont(plano)}${c.de ? ' de ' + esc(c.de) : ''}</h2>
+    <p class="hint">${[`${nn} ${nn === 1 ? 'nova' : 'novas'}`, na ? `${na} para atualizar` : '', nc ? `${nc} como cópia` : '', plano.length - faz ? `${plano.length - faz} sem mudança` : ''].filter(Boolean).join(' · ')}${temNotas ? ' · com as suas anotações e ajustes' : ''}. Nada deste aparelho é apagado.</p>
+    ${grupo('Partituras', plano.filter(p => !ehC(p)))}${grupo('Cifras', plano.filter(ehC))}
+    <div class="row"><button type="button" class="btn primary" id="pac-receber" ${faz || temNotas ? '' : 'disabled'}>${faz ? 'Receber ' + cont(plano.filter(p => PAC_FAZ.includes(p.st))) : temNotas ? 'Receber as anotações e ajustes' : 'Nada novo para receber'}</button><button type="button" class="btn" id="pac-cancel">Cancelar</button></div>`;
 }
 /* Junta anotações sem repetir e sem apagar as que já estão aqui */
 function pacJunta(aqui, veio) {
@@ -3404,9 +3457,11 @@ function pacJunta(aqui, veio) {
 }
 async function pacGravar() {
   const { c, plano, file } = pacRec, pdfs = [];
+  const antes = { db: JSON.stringify(db), pauta: localStorage.getItem(PAUTA_KEY), notas: JSON.stringify(notes) };
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
-  // 1) PDFs (se faltar espaço, nada mais é gravado)
+  // Se faltar espaço em qualquer passo, tudo volta a ser como era.
   try {
+    // 1) PDFs
     for (const p of plano.filter(x => x.tipo === 'pdf' && ['nova', 'completa'].includes(x.st))) {
       const bytes = await file.slice(p.x.pos, p.x.pos + p.x.tam).arrayBuffer();
       if (String.fromCharCode(...new Uint8Array(bytes, 0, Math.min(5, bytes.byteLength))) !== '%PDF-') { p.st = 'ruim'; continue; }
@@ -3437,49 +3492,80 @@ async function pacGravar() {
       }
     }
     localStorage.setItem(PAUTA_KEY, JSON.stringify(b));
+    // 3) Fichas dos PDFs
+    pdfs.forEach(({ p, id }) => {
+      const sc = scoreById(id), x = p.x;
+      if (sc) { sc.local = true; sc.size = x.tam; sc.pages = sc.pages || x.pages; }
+      else db.scores.push({ id, title: p.title, file: String(x.file || ''), size: x.tam, pages: Number(x.pages) || null, album: String(x.album || ''), folderId: x.pasta.length ? ensureFolder(x.pasta) : null, songId: null, local: true, mine: true, added: Date.now(), ...(x.catId ? { catId: String(x.catId), fora: true } : {}) });
+    });
+    // 4) Cifras
+    const idNota = {}, agora = Date.now();
+    plano.filter(x => x.tipo === 'cifra').forEach((p, i) => {
+      const x = p.x, hist = pacHist(x); if (!hist.includes(p.h)) hist.push(p.h);
+      let s = p.local ? songById(p.local) : null;
+      if (p.st === 'nova' || p.st === 'copia') {
+        s = { id: p.st === 'nova' ? x.id : uid('s'), title: x.title, artist: x.artist, source: String(x.source || ''), text: x.text, archived: false, created: agora + i, updated: x.lib ? Number(x.updated) || agora : agora + i, hist };
+        if (typeof x.dono === 'string') s.dono = x.dono;   // continua de quem criou
+        if (p.st === 'nova') { if (x.lib) s.lib = x.lib; }
+        else {
+          const nomes = new Set(db.songs.map(y => norm(y.title))); let k = 1; while (nomes.has(norm(`${x.title} - Cópia (${k})`))) k++;
+          s.title = `${x.title} - Cópia (${k})`; s.text = setHeadDirectives(x.text, { title: s.title }); s.copiaDe = x.id; s.copiaHash = p.h; s.hist = [];
+        }
+        db.songs.push(s);
+      } else if (p.st === 'atualiza') {
+        Object.assign(s, { title: x.title, artist: x.artist, source: String(x.source || s.source || ''), text: x.text, updated: agora + i, archived: false, hist: [...new Set(pacHist(s).concat(hist))].slice(-30) }); delete s.trashedAt; if (!s.dono && typeof x.dono === 'string') s.dono = x.dono;
+      } else {
+        if (p.st === 'volta') { s.archived = false; delete s.trashedAt; }
+        if (cifHash(s) === p.h) s.hist = [...new Set(pacHist(s).concat(hist))].slice(-30);
+      }
+      const eu = x.eu;
+      if (eu && s) {   // ajustes da pessoa: completa o que falta aqui, sem trocar o que já foi ajustado neste aparelho
+        if (eu.fav && !isFav(s.id)) db.favs.push(s.id);
+        if (!db.view[s.id] && eu.view) { const v = viewFor(s.id); ['shift', 'capo', 'inst', 'simplify'].forEach(k => { if (['number', 'string', 'boolean'].includes(typeof eu.view[k])) v[k] = eu.view[k]; }); }
+        if (eu.tempo && typeof eu.tempo === 'object') { if (!db.tempos || typeof db.tempos !== 'object') db.tempos = {}; if (!db.tempos[s.id]) db.tempos[s.id] = eu.tempo; }
+      }
+      if (s) { idNota['c:' + x.id] = 'c:' + s.id; idNota['c:' + x.id + '|rot'] = 'c:' + s.id + '|rot'; }
+    });
+    // 5) Anotações
+    plano.filter(x => x.tipo === 'pdf').forEach(p => { const g = pdfs.find(y => y.p === p); idNota['p:' + p.x.id] = 'p:' + (g ? g.id : p.id || p.x.id); });
+    Object.keys(c.notas).forEach(k => {
+      const v = c.notas[k]; if (!/^(p:[\w-]+|c:[\w-]+(\|rot)?)$/.test(k) || !v || !Array.isArray(v.s)) return;
+      const d = idNota[k] || k; notes[d] = { ...(typeof v.h === 'string' ? { h: v.h } : {}), ...(notes[d] || {}), s: pacJunta((notes[d] && notes[d].s) || [], v.s) };
+    });
+    syncPautas(); autoLinkScores();
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); localStorage.setItem(STORE, JSON.stringify(db));
   } catch (e) {
     for (const x of pdfs) { try { await idbDel(x.id); } catch (er) {} }
-    throw e;
+    db = JSON.parse(antes.db); notes = JSON.parse(antes.notas);
+    try { if (antes.pauta == null) localStorage.removeItem(PAUTA_KEY); else localStorage.setItem(PAUTA_KEY, antes.pauta); localStorage.setItem(NOTES_KEY, antes.notas); } catch (er) {}
+    saveNow(); throw e;
   }
-  // 3) Fichas dos PDFs, anotações e lista
-  pdfs.forEach(({ p, id }) => {
-    const sc = scoreById(id), x = p.x;
-    if (sc) { sc.local = true; sc.size = x.tam; sc.pages = sc.pages || x.pages; }
-    else db.scores.push({ id, title: p.title, file: String(x.file || ''), size: x.tam, pages: Number(x.pages) || null, album: String(x.album || ''), folderId: x.pasta.length ? ensureFolder(x.pasta) : null, songId: null, local: true, mine: true, added: Date.now(), ...(x.catId ? { catId: String(x.catId), fora: true } : {}) });
-  });
-  const idNota = {}; plano.filter(x => x.tipo === 'pdf').forEach(p => { const g = pdfs.find(y => y.p === p); idNota['p:' + p.x.id] = 'p:' + (g ? g.id : p.id || p.x.id); });
-  Object.keys(c.notas).forEach(k => {
-    const v = c.notas[k]; if (!/^p:[\w-]+$/.test(k) || !v || !Array.isArray(v.s)) return;
-    const d = idNota[k] || k; notes[d] = { ...(notes[d] || {}), s: pacJunta((notes[d] && notes[d].s) || [], v.s) };
-  });
-  if (Object.keys(c.notas).length) saveNotes();
-  syncPautas(); autoLinkScores(); saveNow();
-  return { ruins: pacQuantas(plano, 'ruim'), feitas: pacQuantas(plano, 'nova', 'completa', 'atualiza', 'copia') };
+  return { ruins: pacQuantas(plano, 'ruim'), feitas: pacNC(...[0, 1].map(k => plano.filter(p => (p.tipo === 'cifra') === !!k && PAC_FAZ.includes(p.st)).length)) };
 }
 $('pac-file').addEventListener('change', async () => {
   const f = $('pac-file').files[0]; if (!f) return;
   pdfItems = [];
-  try { const c = await pacLer(f); pacRec = { c, file: f, plano: pacPlano(c) }; renderPacReceber(); $('pdf-box').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+  try { const c = await pacLer(f); pacRec = { c, file: f, plano: pacPlano(c) }; renderPacReceber(); pacAbre(); }
   catch (e) {
     pacRec = null;
-    toast(e.message === 'incompleto' ? 'O arquivo chegou incompleto. Peça para enviar de novo.' : e.message === 'versao' ? 'Este arquivo é de uma versão mais nova do app. Atualize o app neste aparelho.' : 'Este não é um arquivo de partituras do app (termina em .iasd).');
+    toast(e.message === 'incompleto' ? 'O arquivo chegou incompleto. Peça para enviar de novo.' : e.message === 'versao' ? 'Este arquivo é de uma versão mais nova do app. Atualize o app neste aparelho.' : 'Este não é um arquivo do app (termina em .iasd).');
   }
   $('pac-file').value = '';
 });
-$('pdf-box').addEventListener('change', (e) => { const k = e.target.closest('[data-pac]'); if (k) { pacItens[+k.dataset.pac].on = k.checked; pacSoma(); } });
-$('pdf-box').addEventListener('click', async (e) => {
-  if (e.target.closest('#pac-cancel')) { $('pdf-box').hidden = true; pacItens = []; pacRec = null; return; }
-  const td = e.target.closest('#pac-tudo, #pac-nada');
-  if (td) { const on = td.id === 'pac-tudo'; pacItens.forEach(x => { x.on = on; }); document.querySelectorAll('[data-pac]').forEach(k => { k.checked = on; }); pacSoma(); return; }
+$('pac-box').addEventListener('change', (e) => { const k = e.target.closest('[data-pac]'); if (k) { pacItens[+k.dataset.pac].on = k.checked; pacSoma(); } });
+$('pac-box').addEventListener('click', async (e) => {
+  if (e.target.closest('#pac-cancel')) { $('pac-box').hidden = true; pacItens = []; pacRec = null; return; }
+  const td = e.target.closest('[data-pac-g]');
+  if (td) { pacItens.forEach((x, i) => { if (x.g !== td.dataset.pacG) return; x.on = !!td.dataset.on; document.querySelector(`[data-pac="${i}"]`).checked = x.on; }); pacSoma(); return; }
   const go1 = e.target.closest('[data-pac-go]');
   if (go1) {
     const rot = go1.textContent, bts = document.querySelectorAll('[data-pac-go]'); bts.forEach(b => { b.disabled = true; }); go1.textContent = 'Juntando…';
     try {
-      const r = await pacMontar(pacItens.filter(x => x.on).map(x => x.sc), go1.dataset.pacGo === 'meu');
-      if (!r.n) { toast('Não encontrei os arquivos dessas partituras neste aparelho.'); return; }
+      const r = await pacMontar(pacItens.filter(x => x.on && x.g === 'p').map(x => x.sc), go1.dataset.pacGo === 'meu', pacItens.filter(x => x.on && x.g === 'c').map(x => x.s));
+      if (!r.n && !r.nc) { toast('Não encontrei os arquivos dessas partituras neste aparelho.'); return; }
       const d = new Date(), z = (n) => String(n).padStart(2, '0');
-      const foi = await pacEntregar(r.blob, `partituras-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${PAC_EXT}`);
-      if (foi) { $('pdf-box').hidden = true; pacItens = []; toast(`Arquivo com ${pacN(r.n)} pronto.${r.falhas.length ? ` ${r.falhas.length} sem arquivo: ${r.falhas.slice(0, 3).join(', ')}.` : ''}`); }
+      const foi = await pacEntregar(r.blob, `${r.n && r.nc ? 'musicas' : r.nc ? 'cifras' : 'partituras'}-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${PAC_EXT}`);
+      if (foi) { $('pac-box').hidden = true; pacItens = []; toast(`Arquivo com ${pacNC(r.n, r.nc)} pronto.${r.falhas.length ? ` ${r.falhas.length} sem arquivo: ${r.falhas.slice(0, 3).join(', ')}.` : ''}`); }
     } catch (er) { toast('Não consegui montar o arquivo. Confira se há espaço no aparelho e tente de novo.'); }
     finally { bts.forEach(b => { b.disabled = false; }); go1.textContent = rot; }
     return;
@@ -3488,8 +3574,8 @@ $('pdf-box').addEventListener('click', async (e) => {
   if (rc && pacRec) {
     rc.disabled = true; rc.textContent = 'Recebendo…';
     try {
-      const r = await pacGravar(); $('pdf-box').hidden = true; pacRec = null; renderPdfList();
-      toast(`${r.feitas ? pacN(r.feitas) + (r.feitas === 1 ? ' recebida' : ' recebidas') : 'Anotações recebidas'}${r.ruins ? `, ${r.ruins} com problema` : ''}.`);
+      const r = await pacGravar(); $('pac-box').hidden = true; pacRec = null; if (route.name === 'partituras') renderPdfList(); else rerenderLists(); updTrashNav();
+      toast(`${r.feitas !== 'nada' ? 'Recebido: ' + r.feitas : 'Anotações e ajustes recebidos'}${r.ruins ? `, ${r.ruins} com problema` : ''}.`);
     } catch (er) { pacRec.plano = pacPlano(pacRec.c = await pacLer(pacRec.file)); renderPacReceber(); toast('Não consegui guardar: falta espaço no aparelho. Nada foi mudado.'); }
   }
 });

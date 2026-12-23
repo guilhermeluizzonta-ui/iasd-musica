@@ -18,7 +18,7 @@ Atualizado em 14/10/2026 (v0.1.5 + melhorias de desempenho no ramo `listas`).
 | `.github/workflows/apk.yml` | Gera o APK a cada envio para o `main` e publica em Releases (`v0.1.N`, N = número da execução). |
 | `testes/pauta/` | Testes automáticos (Node + jsdom). |
 | `testes/slides/` | Slides e ordem do roteiro (Playwright; gera um .pptx de cada modelo). |
-| `testes/enviar/` | Enviar e receber partituras entre dois aparelhos (Playwright). |
+| `testes/enviar/` | Enviar e receber partituras e cifras entre dois aparelhos (Playwright). |
 | `testes/perf/` | Medição de desempenho (Playwright + Chromium com processador desacelerado). |
 | `drive/biblioteca.gs` | Google Apps Script que entrega ao app as pastas Cifras e Partituras do Drive (ver `docs/BIBLIOTECA.md`). |
 | `docs/` | Esta documentação. |
@@ -64,8 +64,8 @@ Navegação interna por `go(nome, params)`; cada tela é uma `<section class="vi
 ## Formatos
 - **Cifra:** ChordPro (`{title:}`, `{key:}`, `[C]acorde na sílaba`, seções `{start_of_verse}`…). Transpor, capotraste e simplificar só mudam a exibição.
 - **Partitura escrita:** JSON próprio (linhas, pautas, itens com tipo/posição/altura, anotações). Símbolos da fonte Noto Music (licença OFL) embutidos como caminhos SVG.
-- **Arquivo de partituras (`.iasd`):** `IASDMUS1` + tamanho do cabeçalho (uint32) + cabeçalho JSON (`pautas`, `pdfs`, `notas`, com o caminho das pastas) + os PDFs em sequência. Leva o e-mail do dono (`dono`), que decide quem edita. Funções `pac*` em `src/app.html`; não inclui cifras, letras nem listas.
-- **Versões da partitura escrita:** `hist` guarda os resumos do conteúdo que já saiu ou chegou por arquivo (`pacHash`; título, notas e ficha contam, anotações e timbre não). Campo novo na partitura que seja só do aparelho precisa entrar em `PAC_FORA_HASH`.
+- **Arquivo de partituras e cifras (`.iasd`):** `IASDMUS1` + tamanho do cabeçalho (uint32) + cabeçalho JSON (`pautas`, `pdfs`, `cifras`, `notas`, com o caminho das pastas) + os PDFs em sequência. Leva o e-mail do dono (`dono`), que decide quem edita. Funções `pac*` em `src/app.html`; não inclui as listas de culto. `v: 2` quando há cifras (o app que só conhece a 1 pede para atualizar).
+- **Versões da partitura escrita e da cifra:** `hist` guarda os resumos do conteúdo que já saiu ou chegou por arquivo (`pacHash`; título, notas e ficha contam, anotações e timbre não). Na cifra contam título, artista e texto. Campo novo na partitura que seja só do aparelho precisa entrar em `PAC_FORA_HASH`.
 - **Lista de culto:** título, data, hora, responsável, músicas com tom do culto (deslocamento) e observação.
 
 ## Temas
