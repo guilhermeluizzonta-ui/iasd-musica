@@ -1686,7 +1686,7 @@ function renderSheet(el, text, v, mode) {
   const kf = capo && ki ? keyInfo(keyStr, (v.shift - capo + 120) % 12) : null;
   const useFlats = (kf || ki) ? (kf || ki).cur.useFlats : false;
   const capoHtml = capo ? ` · <b class="capo-tag">Capo ${capo}ª casa</b>${kf ? ` (formas de ${esc(kf.cur.label)})` : ''}` : '';
-  const isEditor = db.role === 'editor';
+  const isEditor = podeEditarCifra(songById(cur.id));
   let keyHtml = '';
   if (ki && !suggested) {
     keyHtml = 'Tom: ' + esc(v.shift ? `${ki.cur.label} · original ${ki.orig.label}` : ki.orig.label) +
@@ -1831,6 +1831,8 @@ window.addEventListener('pagehide', () => { if (saveT) saveNow(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && saveT) saveNow(); });
 function debounce(fn, ms) { let t = null; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }   // busca: redesenha quando a pessoa para de digitar
 const songById = (id) => db.songs.find(s => s.id === id);
+/* O músico cria e edita as cifras que criou (dono = e-mail); o Editor edita todas. Igual às partituras. */
+const podeEditarCifra = (s) => db.role === 'editor' || !!(s && s.dono && db.user && s.dono === db.user.email);
 const activeSongs = () => db.songs.filter(s => !s.archived);
 const isFav = (id) => db.favs.includes(id);
 function toggleFav(id) { db.favs = isFav(id) ? db.favs.filter(x => x !== id) : [...db.favs, id]; save(); }
@@ -1869,7 +1871,7 @@ function go(name, params = {}) {
   $('fab-wrap').classList.toggle('single', name === 'listas');   // pastas: todos organizam as suas
   $('fab').setAttribute('aria-label', name === 'partituras' ? 'Importar partituras em PDF' : name === 'listas' ? 'Nova lista' : 'Adicionar cifra');
   const inPdf = name === 'partituras';
-  ['fab-create', 'fab-new', 'fab-import'].forEach(i => $(i).hidden = inPdf); if (db.role !== 'editor') $('fab-create').hidden = $('fab-new').hidden = true; $('fab-folder').hidden = !inPdf; $('fab-pdf').hidden = !inPdf; $('fab-receber').hidden = $('fab-enviar').hidden = !inPdf && name !== 'cifras'; $('fab-score').hidden = !inPdf;   // todos importam os PDFs que têm no aparelho
+  ['fab-create', 'fab-new', 'fab-import'].forEach(i => $(i).hidden = inPdf); $('fab-folder').hidden = !inPdf; $('fab-pdf').hidden = !inPdf; $('fab-receber').hidden = $('fab-enviar').hidden = !inPdf && name !== 'cifras'; $('fab-score').hidden = !inPdf;   // todos importam os PDFs que têm no aparelho
   if (TITLES[name]) $('top-title').textContent = TITLES[name];
   if (name === 'inicio') renderWelcome();
   if (name === 'devocional') renderDevocional(params);
@@ -1912,13 +1914,13 @@ function songRow(s) {
       <span class="song-text"><strong>${esc(s.title)}</strong><span>${esc(s.artist || 'Sem artista')}</span></span>
     </button>
     <button type="button" class="icon-btn star" data-fav="${esc(s.id)}" aria-pressed="${isFav(s.id)}" aria-label="${isFav(s.id) ? 'Tirar das favoritas' : 'Favoritar'}: ${esc(s.title)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="${isFav(s.id) ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"></path></svg></button>
-    ${db.role === 'editor' ? `<button type="button" class="icon-btn" data-more="${esc(s.id)}" aria-haspopup="menu" aria-label="Mais opções: ${esc(s.title)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle></svg></button>` : ''}
+    ${podeEditarCifra(s) ? `<button type="button" class="icon-btn" data-more="${esc(s.id)}" aria-haspopup="menu" aria-label="Mais opções: ${esc(s.title)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle></svg></button>` : ''}
   </div>`;
 }
 const norm = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const byTitle = (a, b) => a.title.localeCompare(b.title, 'pt-BR');
 function emptyBox(msg, withAdd) {
-  return `<div class="empty"><p>${msg}</p>${withAdd && db.role === 'editor' ? '<button type="button" class="btn primary" data-act="new">Criar cifra</button>' : ''}</div>`;
+  return `<div class="empty"><p>${msg}</p>${withAdd ? '<button type="button" class="btn primary" data-act="new">Criar cifra</button>' : ''}</div>`;
 }
 function renderList() {
   const q = norm($('list-q').value.trim());
@@ -2099,10 +2101,10 @@ document.addEventListener('click', (e) => {
   }
 });
 function updTrashNav() {
-  const nTrash = db.songs.filter(s => s.archived).length;
-  $('go-trash').hidden = !(db.role === 'editor' && nTrash);
+  const nTrash = db.songs.filter(s => s.archived && podeEditarCifra(s)).length;   // o músico vê na lixeira só as que criou
+  $('go-trash').hidden = !nTrash;
   $('go-trash').textContent = `Lixeira (${nTrash})`;
-  $('nav-trash').hidden = db.role !== 'editor';
+  $('nav-trash').hidden = db.role !== 'editor' && !nTrash;
   if (db.role !== 'editor') $('bulk-box').hidden = true;
   $('nav-trash-n').textContent = String(nTrash);
 }
@@ -2125,7 +2127,7 @@ function moveToTrash(id) {
   toast(`"${s.title}" foi para a lixeira (menu › Lixeira, por 30 dias).`, { label: 'Desfazer', fn: () => { s.archived = false; delete s.trashedAt; save(); rerenderLists(); updTrashNav(); toast('Cifra restaurada.'); } });
 }
 function renderTrash() {
-  const list = db.songs.filter(s => s.archived).sort((a, b) => b.updated - a.updated);
+  const list = db.songs.filter(s => s.archived && podeEditarCifra(s)).sort((a, b) => b.updated - a.updated);
   const daysLeft = (s) => Math.max(0, TRASH_DAYS - Math.floor((Date.now() - (s.trashedAt || s.updated)) / 86400000));
   $('trash-list').innerHTML = list.length ? list.map(s => `<div class="trash-row">
       <span class="song-text"><strong>${esc(s.title)}</strong><span>${esc(s.artist || 'Sem artista')} · apagada em ${daysLeft(s)} ${daysLeft(s) === 1 ? 'dia' : 'dias'}</span></span>
@@ -2310,7 +2312,7 @@ function openViewer(id) {
   $('viewer-sub').textContent = [cur.listBase ? `Lista: ${listTitle(inList)} · ${route.idx + 1} de ${inList.items.length}` : '', s.artist, s.source ? 'fonte: ' + s.source : ''].filter(Boolean).join(' · ');
   viewerHist(id);
   $('viewer-addlist').hidden = db.role !== 'editor' || !!cur.listBase;
-  $('viewer-edit').hidden = db.role !== 'editor';
+  $('viewer-edit').hidden = !podeEditarCifra(s);
   $('fit-status').hidden = true;
   renderViewer();
 }
@@ -2548,9 +2550,10 @@ document.addEventListener('visibilitychange', () => { if (document.body.classLis
 /* ---------- Editor ---------- */
 let ed = { id: null, prevV: { shift: 0, simplify: false, colsMode: 'auto', cols: 1, zoom: 1 }, armed: false };
 const search = { title: '', artist: '', source: '', at: 0 };
+const SO_DONO = 'Só quem criou esta cifra ou o Editor pode mudá-la.';
 function openEditor(id, text) {
-  if (db.role !== 'editor') { toast('Só o editor pode criar ou editar cifras.'); go(lastTop); return; }
   const s = id ? songById(id) : null;
+  if (s && !podeEditarCifra(s)) { toast(SO_DONO); go(lastTop); return; }
   ed.id = s ? s.id : null; ed.armed = false;
   $('top-title').textContent = s ? 'Editar cifra' : 'Nova cifra';
   $('ed-src').value = text != null ? text : s ? s.text : '{title: }\n\n';
@@ -2662,6 +2665,7 @@ $('ed-save').addEventListener('click', () => {
   err.hidden = true;
   const now = Date.now();
   let s = ed.id ? songById(ed.id) : null;
+  if (s && !podeEditarCifra(s)) { toast(SO_DONO); return; }   // o papel mudou com o editor aberto
   if (!s) s = newSong(now);
   Object.assign(s, { title: m.title.trim(), artist: m.artist.trim(), source: m.source, text, updated: now });
   save(); toast('Cifra salva.');
@@ -2690,7 +2694,7 @@ $('fab').addEventListener('click', (e) => {
   if (route.name === 'listas') { go('listaform', { back: { name: 'listas' } }); return; }
   const open = !$('fab-wrap').classList.contains('open');
   $('fab-wrap').classList.toggle('open', open); $('fab').setAttribute('aria-expanded', String(open));
-  if (open) (route.name === 'partituras' ? $('fab-score') : (db.role === 'editor' ? $('fab-create') : $('fab-import'))).focus();
+  if (open) (route.name === 'partituras' ? $('fab-score') : $('fab-create')).focus();
 });
 $('fab-new').addEventListener('click', () => { closeFab(); go('editor', {}); });
 $('fab-create').addEventListener('click', () => { closeFab(); go('criar', { back: { name: 'cifras' } }); });
@@ -2769,7 +2773,7 @@ function acessoAplica(j) {
     fillWho();
     if (mudou) {
       applyRole(); updTrashNav();
-      if (route.name !== 'editor' && !(route.name === 'criar' && papel === 'editor')) go((['lixeira', 'criar'].includes(route.name) && papel !== 'editor') ? 'inicio' : route.name, route);
+      if (route.name !== 'editor' && route.name !== 'criar') go(route.name, route);   // editando: a permissão é conferida ao salvar
       toast(papel === 'editor' ? 'Agora você está como Editor.' : 'Agora você está como Músico.');
     }
     return;
@@ -2822,11 +2826,12 @@ $('f-signup').addEventListener('submit', async (e) => {
   if (!$('s-err').hidden) return;
   if (antes !== email) { trocaDono(antes, email); db.user.email = email; saveNow(); }
 });
-/* Corrigiu o e-mail no pedido: as partituras que a pessoa já criou neste aparelho acompanham o e-mail novo */
+/* Corrigiu o e-mail no pedido: as partituras e cifras que a pessoa já criou neste aparelho acompanham o e-mail novo */
 function trocaDono(de, para) {
   if (!de) return;
   const b = pautaBanco(); let ch = false;
   (Array.isArray(b.musicas) ? b.musicas : []).forEach(m => { if (m.dono === de) { m.dono = para; ch = true; } });
+  db.songs.forEach(s => { if (s.dono === de) s.dono = para; });
   if (ch) { try { localStorage.setItem(PAUTA_KEY, JSON.stringify(b)); } catch (e) {} syncPautas(); }
 }
 
@@ -4994,7 +4999,7 @@ function renderEnsPop() {
   if (ens.kind === 'hist') { renderHistPop(); return; }
   const s = ensSong(), mp = metroPrefs();
   if (ens.kind === 'metro') {
-    const t = tempoOf(s), p = pulsesOf(t.time), ed = db.role === 'editor' && s && route.name !== 'partitura';
+    const t = tempoOf(s), p = pulsesOf(t.time), ed = s && podeEditarCifra(s) && route.name !== 'partitura';
     const diff = s && (t.bpm !== (t.saved.bpm || 80) || t.time !== (t.saved.time || '4/4'));
     ensPop.innerHTML = `<div class="ens-head"><strong>Metrônomo</strong>${s ? `<span class="hint">${esc(s.title)}</span>` : ''}</div>
       <div class="ens-bpm">
@@ -5200,11 +5205,13 @@ function shownText(s, v) {
 const secRep = (name) => { const t = String(name); let m = t.match(/^(.*?)\s*#(\d+)$/); if (m) return { name: m[1], vez: Number(m[2]), n: 1 }; m = t.match(/^(.*?)\s*×(\d+)$/); return m ? { name: m[1], n: Number(m[2]), vez: 1 } : { name: t, n: 1, vez: 1 }; };
 const secNameHtml = (name) => { const r = secRep(name); return `<div class="section-name">${esc(secLabel(r.name))}${r.n > 1 ? `<span class="rep" aria-label="${r.n} vezes">×${r.n}</span>` : ''}${r.vez > 1 ? `<span class="rep">${r.vez}ª vez</span>` : ''}</div>`; };
 const vezTxt = (t) => String(t).replace(/\s*#(\d+)\s*$/, ' ($1ª vez)');
+/* o roteiro da lista é do Editor; o músico muda o da cifra que ele criou */
+const podeEditarRot = (c) => db.role === 'editor' || (!c.fromList && podeEditarCifra(c.s));
 function renderRoteiro() {
   const bar = route.name === 'cifra' ? $('rot-bar') : route.name === 'letra' ? $('rot-bar-l') : null;
   ['rot-bar', 'rot-bar-l'].forEach(id => { if ($(id) && $(id) !== bar) $(id).hidden = true; });
   if (!bar) return;
-  const c = rotContext(), ed = db.role === 'editor';
+  const c = rotContext(), ed = podeEditarRot(c);
   if (!c.s || (!c.rot.length && !ed)) { bar.hidden = true; return; }
   bar.hidden = false;
   bar.innerHTML = c.rot.length
@@ -5230,7 +5237,7 @@ function rotGoTo(name, idx) {
 }
 function renderRotPop() {
   const c = rotContext(); if (!c.s) { closeEnsPop(); return; }
-  if (!ens.rotDraft) { ens.rotDraft = c.rot.slice(); ens.rotWhere = c.it ? 'lista' : 'cifra'; }
+  if (!ens.rotDraft) { ens.rotDraft = c.rot.slice(); ens.rotWhere = c.it && canEditLists() ? 'lista' : 'cifra'; }
   const d = ens.rotDraft, parts = songParts(c.s.text), extras = ROT_EXTRAS.filter(x => !parts.some(p => norm(p) === norm(x)));
   ensPop.innerHTML = `<div class="ens-head"><strong>Roteiro do arranjo</strong><span class="hint">${esc(c.s.title)}</span></div>
     <div class="rot-draft" aria-label="Ordem das partes">${d.length ? d.map((x, i) => `<button type="button" class="rot-chip${/refr|coro/i.test(x) ? ' ch' : ''}" data-rot-del="${i}" aria-label="Tirar ${esc(x)} (posição ${i + 1})" data-tip="${esc(x)}|Toque para tirar esta parte do roteiro."><small>${i + 1}</small>${esc(rotShort(x))}</button>`).join('') : '<p class="hint">Toque nas partes abaixo na ordem em que são tocadas.</p>'}</div>
@@ -5238,7 +5245,7 @@ function renderRotPop() {
     <div class="ens-chips">${parts.length ? parts.map(p => `<button type="button" class="chip" data-rot-add="${esc(p)}">${esc(p)}</button>`).join('') : '<span class="hint">A cifra não tem partes marcadas (estrofe, refrão).</span>'}</div>
     <div class="ens-sec">Outras</div>
     <div class="ens-chips">${extras.map(p => `<button type="button" class="chip" data-rot-add="${esc(p)}">${esc(p)}</button>`).join('')}</div>
-    ${c.it ? `<div class="ens-sec">Guardar</div><div class="ens-chips">${chip('data-rot-where="lista"', 'Só neste culto', ens.rotWhere === 'lista', `Só neste culto|O roteiro vale só nesta lista (${esc(listTitle(c.l))}). A cifra continua com o dela.`)}${chip('data-rot-where="cifra"', 'Na cifra', ens.rotWhere === 'cifra', 'Na cifra|Vira o roteiro da música, para todas as listas.')}</div>` : ''}
+    ${c.it && canEditLists() ? `<div class="ens-sec">Guardar</div><div class="ens-chips">${chip('data-rot-where="lista"', 'Só neste culto', ens.rotWhere === 'lista', `Só neste culto|O roteiro vale só nesta lista (${esc(listTitle(c.l))}). A cifra continua com o dela.`)}${chip('data-rot-where="cifra"', 'Na cifra', ens.rotWhere === 'cifra', 'Na cifra|Vira o roteiro da música, para todas as listas.')}</div>` : ''}
     <p class="tipline" aria-live="polite"></p>
     <div class="ens-foot">
       <button type="button" class="btn ib" data-rot-undo="1" ${d.length ? '' : 'disabled'} aria-label="Tirar a última" data-tip="Tirar a última|Desfaz a última parte colocada.">${ico('reset')}</button>
@@ -5259,7 +5266,7 @@ ensPop.addEventListener('click', (e) => {
     const d = ens.rotDraft.slice();
     if (c.it && ens.rotWhere === 'lista') { c.it.rot = d; touchList(c.l); }
     else {
-      if (c.it) delete c.it.rot;
+      if (c.it && canEditLists()) delete c.it.rot;
       c.s.text = d.length ? setHeadDirectives(c.s.text, { x_roteiro: d.join(' | ') }) : c.s.text.split('\n').filter(l => !/^\s*\{\s*x_roteiro\s*:/i.test(l)).join('\n');
       c.s.updated = Date.now(); save();
     }
@@ -5663,7 +5670,7 @@ function lyricsOf(text) {
 function renderLyricSheet(el, s, v, meta) {
   const ly = lyricsOf(shownText(s, v)), ki = songKeyInfo(s, v.shift);
   let h = `<h2 class="title">${esc(s.title)}</h2><p class="meta">${esc(s.artist || '')}${s.artist && ki ? ' · ' : ''}${ki ? `Tom: <b class="lkey">${esc(ki.cur.label)}</b>${v.shift ? ` · original ${esc(ki.orig.label)}` : ''}${ki.sug ? ' (sugerido)' : ''}` : ''}${meta ? ' · ' + esc(meta) : ''}</p>`;
-  if (!ly.has) h += `<div class="empty"><p>Esta música ainda não tem letra: a cifra tem só os acordes.${db.role === 'editor' ? ' Coloque a letra pelo editor da cifra.' : ''}</p></div>`;
+  if (!ly.has) h += `<div class="empty"><p>Esta música ainda não tem letra: a cifra tem só os acordes.${podeEditarCifra(songById(lyr.id)) ? ' Coloque a letra pelo editor da cifra.' : ''}</p></div>`;
   else {
     h += `<div class="body lyr cols-${v.cols}">`;
     ly.parts.forEach(p => {
@@ -6509,7 +6516,8 @@ const CC = (() => {
 
   /* ----- abrir e sair ----- */
   function open(p) {
-    if (db.role !== 'editor') { toast('Só o editor pode criar ou editar cifras.'); go(lastTop); return; }
+    const alvo = songById(p.draft ? (readDraft() || {}).id : p.id);
+    if (alvo && !podeEditarCifra(alvo)) { toast(SO_DONO); go(lastTop); return; }
     undoStack = []; $('cc-undo').disabled = true;
     st.armed = null; st.replacing = null; st.view = false; st.ficha = null; st.back = p.back || null;
     st.id = p.id && songById(p.id) ? p.id : null;
@@ -6922,6 +6930,7 @@ const CC = (() => {
     if (!song.sections.some(s => isInst(s) ? s.chords.length : s.text.trim())) { toast('A cifra está vazia. Escreva a letra ou coloque acordes antes de salvar.'); return; }
     const text = toChordPro(song), m = parseMeta(text), now = Date.now();
     let s = st.id ? songById(st.id) : null;
+    if (s && !podeEditarCifra(s)) { toast(SO_DONO); return; }
     if (!s) s = newSong(now);
     Object.assign(s, { title: m.title.trim(), artist: m.artist.trim(), source: m.source, text, updated: now });
     db.lists.forEach(l => l.items.forEach(it => { if (it.songId === s.id && Array.isArray(it.rot) && it.rot.length) it.rot = mapRot(it.rot, song); }));   // roteiro próprio de um culto

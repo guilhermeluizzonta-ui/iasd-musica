@@ -18,8 +18,8 @@ Papéis: **Editor** (cadastra e organiza) e **Músico** (usa). O que vale só pa
 - **Biblioteca do ministério (Drive):** Cifras › + › Importar › Biblioteca. Pastas e músicas do Drive, sincroniza ao abrir e pelo botão; toque na música e baixe. Marcas Nova / Baixada / Nova versão. Filtro Todas · Minhas · Biblioteca. Detalhes em `docs/BIBLIOTECA.md`.
 - Repertório com busca (título e artista), painéis de favoritas e recentes, lixeira (apagar volta pela lixeira).
 - Cifra aberta: tom − / tom / + e grade para escolher o tom (só muda na tela de quem usa); **capotraste** (sem capo, 1ª a 9ª casa, com "formas de G" e formas fáceis) para quem toca violão, guitarra, ukulele, cavaquinho, viola caipira ou bandolim; simplificar acordes; colunas Auto/1–4; tamanho do texto; ajustar à tela; tela cheia com tela acesa; pinça para zoom; anotar à mão (cores, marca-texto, texto, borracha); favoritar; adicionar à lista (Editor); compartilhar em ChordPro; abrir partitura e letra ligadas.
-- Editor (Editor): colar/importar de sites (Cifra Club, Banana Cifras), ChordPro, importar vários de um .txt, tom sugerido pelos acordes.
-- **Criar cifra** (Editor; Cifras › + › Criar cifra, ou Editar numa cifra aberta): letra por partes e acordes arrastados até a sílaba. Trocar o nome, a ordem ou apagar uma parte atualiza o roteiro da cifra e o dos cultos. Detalhes em `docs/criar-cifra.md`.
+- Editor de texto (Editor em todas; Músico nas que criou): colar/importar de sites (Cifra Club, Banana Cifras), ChordPro, importar vários de um .txt, tom sugerido pelos acordes.
+- **Criar cifra** (todos; o Músico edita e apaga só as que criou, o Editor edita todas; Cifras › + › Criar cifra, ou Editar numa cifra aberta): letra por partes e acordes arrastados até a sílaba. Trocar o nome, a ordem ou apagar uma parte atualiza o roteiro da cifra e o dos cultos. Detalhes em `docs/criar-cifra.md`.
 
 ## Letras
 - Saem da própria cifra (sem acordes); busca por título, artista ou trecho; favoritas e recentes próprias; tom para cantar, colunas, tamanho, pinça, tela cheia.

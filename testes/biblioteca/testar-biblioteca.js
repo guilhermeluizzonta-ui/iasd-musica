@@ -181,7 +181,7 @@ async function falso(route) {
   conf(await pg.evaluate("db.scores.find(x => x.catId === 'pdfNovo').local"), 'baixa o PDF pelo script (pasta não precisa ser pública)');
   await foto('10-pdf');
   papelFalso = 'musico'; await pg.evaluate("db.role = 'musico'; save(); applyRole(); go('cifras')"); await pg.waitForTimeout(200);
-  conf(await pg.isVisible('#fab') && !(await pg.evaluate("$('fab-new').hidden === false")), 'músico: tem o + em Cifras só com Importar');
+  conf(await pg.isVisible('#fab') && await pg.evaluate("!$('fab-create').hidden && !$('fab-import').hidden"), 'músico: o + em Cifras tem Criar cifra e Importar');
   await pg.evaluate("go('config')"); await pg.waitForTimeout(150);
   conf(!(await pg.isVisible('#cfg-bib-box')), 'músico não vê o endereço da biblioteca');
   conf(!erros.length, 'sem erros no app' + (erros.length ? ': ' + erros.join(' | ') : ''));

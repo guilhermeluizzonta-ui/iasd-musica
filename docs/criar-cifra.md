@@ -38,6 +38,6 @@ Iniciado em 14/10/2026, ramo `cifra-criar`. Mesmo caminho da Pauta a Mão Livre:
 - **Roteiro:** `song.names` guarda o nome de cada parte ao abrir; ao salvar, `mapRot` corrige `{x_roteiro}` e o roteiro próprio dos cultos. Parte nova não entra sozinha no roteiro: um aviso diz qual falta.
 - Cifra com roteiro e letra fora de qualquer parte abre no editor de texto (`looseWithRot`).
 - `{c: Refrão}` seguido de letra (cifras da biblioteca) abre como parte com letra (`partComments`).
-- Cifra nova guarda `dono` (e-mail), como as partituras. Criar e editar continua só para o Editor.
+- Cifra nova guarda `dono` (e-mail), como as partituras. O músico cria, edita e apaga só as que criou (`podeEditarCifra`); o Editor, todas (decisão de 23/12/2026).
 - Celular: paleta em 2 fileiras, sem a linha de dica; verso que quebra tem lugar para os acordes.
 - Testes: `testar-app.js` (jsdom) e `testar-toque.js` (toque de verdade no Chromium, tablet e celular).

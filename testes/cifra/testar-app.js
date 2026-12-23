@@ -48,9 +48,23 @@ setTimeout(() => {
   t('letra solta com roteiro vai para o texto', !E(`CC.visualOk('{title: X}\\n{x_roteiro: Refrão}\\n{start_of_chorus: Refrão}\\na\\n{end_of_chorus}\\nsolta')`));
   const BIB = '{title: B}\\n{key: G}\\n{c: 1ª Estrofe}\\n[G]um\\n\\ndois\\n\\n{c: Refrão}\\n[C]coro\\n\\n{c: Refrão}';
   t('partes por comentário viram partes com letra', E(`CC.visualOk('${BIB}') && CC.fromChordPro('${BIB}').sections.map(s => s.type + ':' + (s.text || '')).join('|')`) === 'estrofe:um\n\ndois|refrao:coro|intro:', E(`JSON.stringify(CC.fromChordPro('${BIB}').sections)`));
-  E(`go('criar', { id: 'rx' }); go('cifras')`);
+  /* músico cria e edita só as próprias */
   E(`db.role = 'musico'; go('cifras'); $('fab').click()`);
-  t('músico não vê Criar cifra no +', E(`$('fab-create').hidden && $('fab-new').hidden && !$('fab-import').hidden`));
+  t('músico vê Criar cifra no +', E(`!$('fab-create').hidden && !$('fab-new').hidden`));
+  E(`$('fab-create').click(); $('cc-f-title').value = 'Do músico'; $('cc-f-title').dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('[data-f-key="2"]').click(); document.querySelector('[data-f="ok"]').click(); const tm = document.querySelector('textarea.cc-lyr'); tm.value = 'Canto'; tm.dispatchEvent(new Event('input', { bubbles: true })); $('cc-save').click(); window.meu = route.id`);
+  t('músico cria, salva e pode editar a própria', E(`route.name === 'cifra' && songById(meu).dono === 'eu@x' && !$('viewer-edit').hidden`));
+  E(`$('viewer-edit').click()`); t('Editar abre a própria', E(`route.name === 'criar' && CC.st.id === meu`));
+  E(`$('cc-save').click(); go('cifra', { id: 'rx' })`);
+  t('na dos outros não há Editar', E(`$('viewer-edit').hidden`));
+  E(`go('criar', { id: 'rx' })`); t('editor visual recusa a dos outros', E(`route.name`) !== 'criar', E(`route.name`));
+  E(`go('editor', { id: 'rx' })`); t('editor de texto recusa a dos outros', E(`route.name`) !== 'editor', E(`route.name`));
+  E(`go('cifras')`);
+  t('menu ⋮ só nas próprias', E(`!!document.querySelector('#v-cifras [data-more="' + meu + '"]') && !document.querySelector('#v-cifras [data-more="rx"]')`));
+  E(`songById('rx').archived = true; moveToTrash(meu); go('lixeira')`);
+  t('lixeira do músico mostra só as dele', E(`!!document.querySelector('[data-restore="' + meu + '"]') && !document.querySelector('[data-restore="rx"]') && !$('nav-trash').hidden`));
+  E(`songById('rx').archived = false; songById(meu).archived = false; db.role = 'editor'; go('criar', { id: 'rx' }); db.role = 'musico'; window.antes = songById('rx').text; CC.st.song.title = 'Trocado'; $('cc-save').click()`);
+  t('papel mudou no meio: não salva a dos outros', E(`songById('rx').text === antes && songById('rx').title === 'R'`));
+  E(`trocaDono('eu@x', 'novo@x')`); t('corrigir o e-mail leva as cifras junto', E(`songById(meu).dono`) === 'novo@x');
   console.log(`${ok} ok, ${bad} falharam`);
   process.exit(bad ? 1 : 0);
 }, 400);
