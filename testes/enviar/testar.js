@@ -24,7 +24,7 @@ const pdf = (n) => '%PDF-1.4\n' + String(n).repeat(3000) + '\n%%EOF';
   let nArq = 0;
   const envia = async (pg, modo) => { const [d] = await Promise.all([pg.waitForEvent('download'), pg.click(`[data-pac-go="${modo}"]`)]); const f = path.join(dir, `${++nArq}-` + d.suggestedFilename()); await d.saveAs(f); await pg.waitForTimeout(150); return f; };
   const tudo = async (pg, modo) => { await pg.click('#fab'); await pg.click('#fab-enviar'); return envia(pg, modo); };
-  const le = async (pg, f) => { await pg.setInputFiles('#pac-file', f); await pg.waitForTimeout(250); return pg.isVisible('#pac-receber') ? pg.textContent('#pdf-box') : ''; };
+  const le = async (pg, f) => { await pg.setInputFiles('#pac-file', f); await pg.waitForTimeout(250); return pg.isVisible('#pac-receber') ? pg.textContent('#pac-box') : ''; };
   const recebe = async (pg, f) => { const t = await le(pg, f); await pg.click('#pac-receber'); await pg.waitForTimeout(400); return t; };
 
   const tab = await aparelho('Gui', 'gui@t.t', 'editor', { width: 1024, height: 768 }), cel = await aparelho('Gui', 'gui@t.t', 'editor', { width: 412, height: 860 }), col = await aparelho('Ana', 'ana@t.t', 'musico', { width: 1024, height: 768 });
@@ -38,10 +38,10 @@ const pdf = (n) => '%PDF-1.4\n' + String(n).repeat(3000) + '\n%%EOF';
 
   // 1) Tablet → celular da mesma pessoa
   await tab.click('#fab'); if (SHOTS) await tab.screenshot({ path: SHOTS + '/0-menu.png' }); await tab.click('#fab-enviar'); await tab.waitForTimeout(500);
-  conf(await tab.locator('[data-pac]').count() === 3, 'enviar: lista as 2 da Pauta e o PDF importado, sem as do acervo');
+  conf(await tab.locator('[data-pac]:checked').count() === 3 && /Partituras \(3\)/.test(await tab.textContent('#pac-box')), 'enviar: marca as 2 da Pauta e o PDF importado, sem as do acervo e sem marcar cifras');
   if (SHOTS) await tab.screenshot({ path: SHOTS + '/1-enviar.png' });
   const a1 = await envia(tab, 'meu'); const t1 = await le(cel, a1); await cel.waitForTimeout(500);
-  conf(/3 partituras de Gui/.test(t1) && /3 novas/.test(t1) && /com anotações/.test(t1), 'receber: resumo antes de gravar'); conf((await banco(cel)).length === 0, 'nada é gravado antes de confirmar');
+  conf(/3 partituras de Gui/.test(t1) && /3 novas/.test(t1) && /com as suas anotações/.test(t1), 'receber: resumo antes de gravar'); conf((await banco(cel)).length === 0, 'nada é gravado antes de confirmar');
   if (SHOTS) await cel.screenshot({ path: SHOTS + '/2-receber.png' });
   await cel.click('#pac-receber'); await cel.waitForTimeout(400);
   let r = await cel.evaluate(async () => ({ sc: db.scores.filter(s => !s.catId).map(s => [s.title, folderLabel(s.folderId)].join('|')).sort(), pdf: await (await idbGet('p1')).text(), nota: !!notes['p:p1'], cat: Object.keys(notes).some(k => k.startsWith('p:cat-')), ed: db.scores.filter(s => s.kind === 'pauta').every(podeEditarPauta) }));
@@ -69,17 +69,49 @@ const pdf = (n) => '%PDF-1.4\n' + String(n).repeat(3000) + '\n%%EOF';
   conf((await banco(tab)).find(x => x.id === 'm2').titulo === 'Violino do celular', 'mudou no celular: volta para o tablet');
   await muda(tab, 'm2', x => { x.tom = 'G'; }); await muda(cel, 'm2', x => { x.tom = 'A'; }); const a5 = await tudo(tab, 'meu'); const t5 = await recebe(cel, a5); let ms = await banco(cel);
   conf(/entra como cópia/.test(t5) && ms.length === 3 && ms.find(x => x.id === 'm2').tom === 'A' && ms.find(x => x.copiaDe === 'm2').tom === 'G', 'mudou nos dois: ficam as duas');
-  await le(cel, a5); conf(await cel.isDisabled('#pac-receber') || /Receber as anotações/.test(await cel.textContent('#pac-receber')), 'mesmo conflito de novo não cria outra cópia'); await cel.click('#pac-cancel');
+  await le(cel, a5); conf(await cel.isDisabled('#pac-receber') || /anotações/.test(await cel.textContent('#pac-receber')), 'mesmo conflito de novo não cria outra cópia'); await cel.click('#pac-cancel');
   conf((await cel.evaluate(() => db.scores.filter(s => s.kind === 'pauta').length)) === 3, 'lista de Partituras acompanha');
+
+  // 4b) Cifras
+  const cif = (pg) => pg.evaluate(() => db.songs.map(s => ({ ...s, fav: isFav(s.id), v: db.view[s.id], n: notes['c:' + s.id] })));
+  const naCifras = async (pg) => { await pg.evaluate(() => go('cifras')); await pg.waitForTimeout(150); };
+  for (const pg of [tab, cel, col]) await naCifras(pg);
+  await tab.evaluate(() => {
+    const t = Date.now(), add = (id, title, x) => db.songs.push({ id, title, artist: 'Autor', source: '', text: `{title: ${title}}\n{artist: Autor}\n{key: C}\n[C]Letra de [G]${title}\n`, archived: false, created: t, updated: t, ...x });
+    add('c1', 'Minha cifra', { dono: 'gui@t.t' }); add('c2', 'Na lixeira', { archived: true, trashedAt: t }); add('c3', 'Da biblioteca', { lib: { id: 'drv1', at: t } }); add('c4', 'Biblioteca mudada', { lib: { id: 'drv2', at: t - 9e6 } }); add('c5', 'Biblioteca anotada', { lib: { id: 'drv3', at: t } });
+    db.favs.push('c1'); viewFor('c1').shift = 2; db.view.c1.zoom = 1.7; notes['c:c1'] = { h: 'x', s: [{ p: [1, 2], c: '#E53935' }] }; notes['c:c5'] = { h: 'y', s: [{ p: [3, 4], c: '#000' }] }; saveNotes(); saveNow(); renderList();
+  });
+  const nIni = (await cif(cel)).length;
+  await tab.click('#fab'); await tab.click('#fab-enviar'); await tab.waitForTimeout(500); if (SHOTS) await tab.screenshot({ path: SHOTS + '/3-cifras.png' });
+  const nomes = await tab.locator('#pac-box .pac-list').first().textContent();
+  conf(/Minha cifra/.test(nomes) && /Biblioteca mudada/.test(nomes) && /Biblioteca anotada/.test(nomes) && !/Na lixeira|Da biblioteca/.test(nomes) && !(await tab.locator('.pac-list').nth(1).locator('input:checked').count()), 'cifras: vão as da pessoa e as da biblioteca que ela mudou ou anotou; partituras desmarcadas');
+  await tab.click('[data-pac-g="p"][data-on]'); conf(/partituras e 5 cifras/.test(await tab.textContent('#pac-soma')), 'tudo num arquivo só');
+  const c1 = await envia(tab, 'meu'); const tc = await le(cel, c1); if (SHOTS) { await cel.waitForTimeout(500); await cel.screenshot({ path: SHOTS + '/4-receber.png' }); } await cel.click('#pac-receber'); await cel.waitForTimeout(400);
+  let cs = await cif(cel), x1 = cs.find(s => s.id === 'c1');
+  conf(cs.length === nIni + 3 && /Já está neste aparelho/.test(tc), 'celular: entram 3; as de exemplo, iguais nos dois, não duplicam'); conf(x1.fav && x1.v.shift === 2 && x1.v.zoom === 1 && x1.n.s.length === 1 && cs.find(s => s.id === 'c5').n.s.length === 1, 'celular: favorita, tom e anotações foram; zoom da tela não');
+  conf(/Minha cifra/.test(await cel.textContent('#list-songs')), 'a lista de Cifras já mostra');
+  await naCifras(tab); const c2 = await tudo(tab, 'colega'); conf(!/E53935|"eu"/.test(fs.readFileSync(c2, 'latin1')), 'colega: sem anotações, favoritas nem tom'); await recebe(col, c2);
+  conf((await cif(col)).some(s => s.id === 'c1' && !s.fav && !s.n && s.dono === 'gui@t.t'), 'colega músico: recebe a cifra, que continua de quem criou');
+  const mudaC = (pg, txt) => pg.evaluate((txt) => { const s = songById('c1'); s.text += txt + '\n'; s.updated = Date.now(); saveNow(); }, txt);
+  await mudaC(tab, 'nova linha'); const c3 = await tudo(tab, 'colega'); const t6 = await recebe(col, c3); conf(/1 para atualizar/.test(t6) && /nova linha/.test((await cif(col)).find(s => s.id === 'c1').text), 'cifra mudada: atualiza no colega');
+  await cel.evaluate(() => { const s = songById('c1'); s.archived = true; s.trashedAt = 1; saveNow(); }); await recebe(cel, c1); conf(!(await cif(cel)).find(s => s.id === 'c1').archived, 'estava na lixeira: volta');
+  await mudaC(cel, 'do celular'); const t7 = await recebe(cel, c3); cs = await cif(cel); const cp = cs.find(s => s.copiaDe === 'c1');
+  conf(/entra como cópia/.test(t7) && cp && cp.title === 'Minha cifra - Cópia (1)' && /\{title: Minha cifra - Cópia \(1\)\}/.test(cp.text) && /do celular/.test(cs.find(s => s.id === 'c1').text), 'cifra mudada nos dois: ficam as duas'); conf(/Nada novo/.test((await le(cel, c3)) && await cel.textContent('#pac-receber')), 'mesmo conflito de novo não repete'); await cel.click('#pac-cancel');
+  for (const pg of [tab, cel, col]) await abre(pg);
+  conf((await cif(cel)).some(s => s.copiaDe === 'c1'), 'continua depois de fechar e abrir');
 
   // 5) Arquivo errado, cortado e sem espaço
   const ruim = path.join(dir, 'x.pdf'), corte = path.join(dir, 'corte.iasd'); fs.writeFileSync(ruim, pdf(2)); fs.writeFileSync(corte, fs.readFileSync(a1).subarray(0, -500));
-  await col.setInputFiles('#pac-file', ruim); await col.waitForTimeout(150); conf(/não é um arquivo de partituras/.test(await col.textContent('#toast')), 'arquivo errado: avisa');
+  await col.setInputFiles('#pac-file', ruim); await col.waitForTimeout(150); conf(/não é um arquivo do app/.test(await col.textContent('#toast')), 'arquivo errado: avisa');
   await col.setInputFiles('#pac-file', corte); await col.waitForTimeout(150); conf(/incompleto/.test(await col.textContent('#toast')), 'arquivo cortado: avisa');
   const novo = await aparelho('Leo', 'leo@t.t', 'musico', { width: 412, height: 860 }); await abre(novo); await le(novo, a1);
   await novo.evaluate(() => { const o = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'pauta-mao-livre.v2') throw new DOMException('cheio', 'QuotaExceededError'); return o.call(this, k, v); }; });
   await novo.click('#pac-receber'); await novo.waitForTimeout(400);
   conf(/falta espaço/.test(await novo.textContent('#toast')) && !(await novo.evaluate(() => idbGet('p1'))) && !(await novo.evaluate(() => db.scores.some(s => s.id === 'p1'))), 'sem espaço: avisa e não deixa pela metade');
+
+  const lota = await aparelho('Bia', 'bia@t.t', 'musico', { width: 412, height: 860 }); await abre(lota); const antesL = await lota.evaluate(() => db.songs.length); await le(lota, c1);
+  await lota.evaluate(() => { const o = Storage.prototype.setItem; let n = 0; Storage.prototype.setItem = function (k, v) { if (k === 'repertorio.v1' && !n++) throw new DOMException('cheio', 'QuotaExceededError'); return o.call(this, k, v); }; });
+  await lota.click('#pac-receber'); await lota.waitForTimeout(400); conf(await lota.evaluate(async (n) => db.songs.length === n && !db.scores.some(s => s.kind === 'pauta') && !Object.keys(notes).length && !(JSON.parse(localStorage.getItem('pauta-mao-livre.v2') || '{}').musicas || []).length && !(await idbGet('p1')), antesL), 'sem espaço no fim: desfaz partituras, cifras e anotações');
 
   // 6) APK: grava em pedaços e abre o compartilhar; escolha pelo menu ⋯
   await tab.evaluate(async () => {
