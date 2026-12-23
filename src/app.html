@@ -773,9 +773,9 @@ body.cc-pal .toast { bottom: calc(var(--cc-palh, 46vh) + 12px); }
 textarea.cc-lyr { min-height: 3.4em; resize: none; overflow: hidden; font-family: var(--sans); font-size: 17px; line-height: 1.6; }
 .cc-empty { margin: 0; font-size: 13px; color: var(--muted); }
 .cc-lines { display: flex; flex-direction: column; min-width: 0; }
-.cc-ln { display: flex; flex-wrap: wrap; align-items: flex-end; padding-top: 1.55em; font-size: 18px; line-height: 1.55; }
-.cc-ln.blank { padding-top: .4em; }
-.cc-w { display: inline-flex; white-space: pre; }
+.cc-ln { display: flex; flex-wrap: wrap; align-items: flex-end; font-size: 18px; line-height: 1.55; }
+.cc-ln.blank .cc-w { padding-top: .4em; }
+.cc-w { display: inline-flex; white-space: pre; padding-top: 1.55em; }  /* na palavra, e não na linha: verso que quebra no celular também tem lugar para os acordes */
 .cc-ch { position: relative; cursor: pointer; border-radius: 3px; }
 .cc-ch.sp { min-width: .3em; }
 .cc-ch.eol { min-width: 1.2em; color: transparent; }
@@ -825,6 +825,13 @@ body.cc-dragging { user-select: none; -webkit-user-select: none; }
 .cc-pop .sep { height: 1px; background: var(--line); margin: 4px 6px; }
 .cc-pop .ttl { font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--accent); padding: 6px 12px 2px; }
 .cc-pop .input { margin: 4px 0 6px; height: 44px; }
+/* celular: paleta em 2 fileiras e barra sem a linha de dica, para sobrar lugar para a letra */
+@media (max-width: 560px) {
+  #cc-bar .tipline { display: none; }
+  .cc-pal { padding-top: 6px; padding-bottom: 8px; gap: 6px; }
+  .cc-pal > .cc-row > .cc-label { display: none; }
+  .cc-pc { min-height: 46px; }
+}
 /* ficha */
 .cc-ficha .keypick-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .cc-ficha .keypick-grid button { min-height: 52px; }
@@ -2639,6 +2646,8 @@ $('keyset').addEventListener('click', (e) => {
   if (!b) return;
   setKeyLine(b.dataset.setKey); closeKeyset(); toast('Tom definido.');
 });
+/* Cifra criada neste aparelho: guarda o dono (e-mail), como as partituras */
+function newSong(now) { const s = { id: 's' + now, created: now, archived: false }; if (db.user && db.user.email) s.dono = db.user.email; db.songs.push(s); return s; }
 /* Salvar, cancelar, arquivar */
 $('ed-save').addEventListener('click', () => {
   const text = $('ed-src').value.replace(/\s+$/, '') + '\n';
@@ -2648,7 +2657,7 @@ $('ed-save').addEventListener('click', () => {
   err.hidden = true;
   const now = Date.now();
   let s = ed.id ? songById(ed.id) : null;
-  if (!s) { s = { id: 's' + now, created: now, archived: false }; db.songs.push(s); }
+  if (!s) s = newSong(now);
   Object.assign(s, { title: m.title.trim(), artist: m.artist.trim(), source: m.source, text, updated: now });
   save(); toast('Cifra salva.');
   go('cifra', { id: s.id });
@@ -2755,7 +2764,7 @@ function acessoAplica(j) {
     fillWho();
     if (mudou) {
       applyRole(); updTrashNav();
-      if (route.name !== 'editor') go((route.name === 'lixeira' && papel !== 'editor') ? 'inicio' : route.name, route);
+      if (route.name !== 'editor' && !(route.name === 'criar' && papel === 'editor')) go((['lixeira', 'criar'].includes(route.name) && papel !== 'editor') ? 'inicio' : route.name, route);
       toast(papel === 'editor' ? 'Agora você está como Editor.' : 'Agora você está como Músico.');
     }
     return;
@@ -6222,6 +6231,7 @@ window.addEventListener('resize', () => { if (route.name === 'slides') slScale()
    Entra e sai em ChordPro (o mesmo texto das cifras importadas), então o visualizador, Letras e Listas não mudam.
    Rascunho em localStorage['cifra-criar.rascunho']: nada se perde ao sair sem salvar. Protótipo aprovado em 14/10. */
 const CC = (() => {
+  const fold = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const note = (i, flats) => (flats ? FLAT : SHARP)[(i + 120) % 12];
   const flatsFor = (key) => FLAT_KEYS.has(key);
   function keyParts(key) { const p = parseChord(key || ''); if (!p || !(p.root in IDX)) return null; return { idx: IDX[p.root], minor: /^m(?!aj)/.test(p.quality) }; }
@@ -6267,11 +6277,37 @@ const CC = (() => {
   /* ----- ChordPro ----- */
   const DIR = /^\{\s*([a-z_]+)\s*:?\s*(.*?)\s*\}$/i;
   function lineStarts(text) { const st = [0]; for (let i = 0; i < text.length; i++) if (text[i] === '\n') st.push(i + 1); return st; }
+  /* Roteiro: as partes são citadas pelo nome. Se aqui uma parte muda de nome, de número ou é apagada, o roteiro acompanha.
+     song.names guarda o nome que cada parte tinha ao abrir ({ id, n }). */
+  const nameKey = (n) => fold(secLabel(n));
+  function mapRot(rot, song) {
+    const names = song.names || [], byId = (id) => song.sections.find(x => x.id === id);
+    return rot.map(n => {
+      const recs = names.filter(x => nameKey(x.n) === nameKey(n)); if (!recs.length) return n;   // parte só citada no roteiro (ex.: Final)
+      const sec = recs.map(x => byId(x.id)).find(Boolean); return sec ? secName(sec, song) : null;
+    }).filter(Boolean);
+  }
+  const ROT = /^\{\s*x_roteiro\s*:\s*(.*?)\s*\}$/i;
+  function mapExtra(l, song) {
+    const m = l.match(ROT); if (!m) return l;
+    const rot = mapRot(m[1].split('|').map(x => x.trim()).filter(Boolean), song);
+    return rot.length ? `{x_roteiro: ${rot.join(' | ')}}` : null;
+  }
+  /* {c: Refrão} seguido de letra é o nome da parte (cifras da biblioteca chegam assim): vira parte com letra, e não "só acordes" */
+  function partComments(text) {
+    const L = String(text).replace(/\r/g, '').split('\n');
+    return L.map((l, i) => {
+      const m = l.trim().match(/^\{\s*(?:c|comment|ci)\s*:\s*([^\[\]]*?)[\s:.-]*\}$/i); if (!m || !PART_LABEL.test(m[1])) return l;
+      let j = i + 1; while (j < L.length && !L[j].trim()) j++;
+      if (j >= L.length || DIR.test(L[j].trim())) return l;
+      return `{start_of_${/refr|coro/i.test(m[1]) && !/pr[eé]/i.test(m[1]) ? 'chorus' : /ponte/i.test(m[1]) ? 'bridge' : 'verse'}: ${m[1]}}`;
+    }).join('\n');
+  }
   function toChordPro(song) {
     const out = [`{title: ${song.title}}`];
     if (song.artist) out.push(`{artist: ${song.artist}}`);
     if (song.key) out.push(`{key: ${song.key}}`);
-    (song.extra || []).forEach(l => out.push(l));
+    (song.extra || []).forEach(l => { const x = mapExtra(l, song); if (x) out.push(x); });
     for (const sec of song.sections) {
       out.push('');
       const name = secName(sec, song);
@@ -6302,7 +6338,7 @@ const CC = (() => {
     return 'estrofe';
   }
   function fromChordPro(cp) {
-    const song = { title: '', artist: '', key: '', extra: [], sections: [] };
+    const song = { title: '', artist: '', key: '', extra: [], sections: [], names: [] };
     let cur = null;
     const pushLine = (raw) => {
       if (!cur) { cur = newSection('estrofe'); song.sections.push(cur); }
@@ -6310,7 +6346,7 @@ const CC = (() => {
       raw.split(/(\[[^\]]*\])/).forEach(p => { if (/^\[.*\]$/.test(p)) cur.chords.push({ at: base.length + text.length, ch: p.slice(1, -1) }); else text += p; });
       cur.text = base + text; cur.started = true;
     };
-    for (const raw of String(cp).replace(/\r/g, '').split('\n')) {
+    for (const raw of partComments(cp).split('\n')) {
       const line = raw.replace(/\s+$/, '');
       const d = line.trim().match(DIR);
       if (d) {
@@ -6322,7 +6358,7 @@ const CC = (() => {
           const chorus = /chorus|soc/.test(k), name = v || (chorus ? 'Refrão' : /bridge|sob/.test(k) ? 'Ponte' : 'Estrofe');
           cur = newSection(chorus ? 'refrao' : typeFromName(name, false));
           if (!/^\d+ª Estrofe$/.test(name) && name !== TYPES[cur.type].label) cur.label = name;
-          song.sections.push(cur);
+          song.sections.push(cur); song.names.push({ id: cur.id, n: name });
         } else if (/^end_of_|^eo[vcb]$/.test(k)) cur = null;
         else if (k === 'c' || k === 'comment' || k === 'ci') {
           const m = v.match(/^([^\[:]*?)\s*:?\s*((?:\[[^\]]+\]\s*)*)$/);
@@ -6330,7 +6366,7 @@ const CC = (() => {
           const sec = newSection(typeFromName(name || 'intro', true));
           if (!name) sec.bare = true; else if (name !== TYPES[sec.type].label) sec.label = name;
           sec.chords = [...v.matchAll(/\[([^\]]+)\]/g)].map(x => x[1]);
-          song.sections.push(sec); cur = null;
+          song.sections.push(sec); cur = null; if (name) song.names.push({ id: sec.id, n: name });
         } else song.extra.push(line.trim());
         continue;
       }
@@ -6343,7 +6379,8 @@ const CC = (() => {
   /* O modo visual só abre uma cifra se, ida e volta, nada da letra, dos acordes e dos comentários se perde */
   function norm(t) {
     const words = [], other = [];
-    String(t).replace(/\r/g, '').split('\n').forEach(l => {
+    partComments(t).split('\n').forEach(l => {
+      if (ROT.test(l.trim())) return;   // o roteiro acompanha os nomes (mapRot)
       const d = l.trim().match(DIR);
       if (d) {
         const k = d[1].toLowerCase(), v = d[2].replace(/\s+/g, ' ');
@@ -6358,7 +6395,18 @@ const CC = (() => {
     });
     return words.join(' ') + '|' + other.sort().join('|');
   }
-  const visualOk = (text) => { try { return norm(text) === norm(toChordPro(fromChordPro(text))); } catch (e) { return false; } };
+  /* com roteiro, letra fora de qualquer parte ganharia um nome que o roteiro não cita e sumiria da tela: fica no texto */
+  function looseWithRot(text) {
+    if (!text.split('\n').some(l => ROT.test(l.trim()))) return false;
+    let inside = false;
+    return partComments(text).split('\n').some(l => {
+      const d = l.trim().match(DIR); if (!d) return !inside && !!l.trim();
+      const k = d[1].toLowerCase();
+      if (/^start_of_|^so[vcb]$/.test(k)) inside = true; else if (/^(end_of_|eo[vcb]$|c$|comment$|ci$)/.test(k)) inside = false;
+      return false;
+    });
+  }
+  const visualOk = (text) => { try { return !looseWithRot(text) && norm(text) === norm(toChordPro(fromChordPro(text))); } catch (e) { return false; } };
 
   /* ----- estado ----- */
   const DRAFT = 'cifra-criar.rascunho';
@@ -6559,15 +6607,17 @@ const CC = (() => {
   function palStatus() {
     if (st.replacing) return `Escolha o acorde que vai no lugar de <b>${esc(st.replacing.ch)}</b>. <button type="button" class="link" data-act="cancel-rep">Cancelar</button>`;
     if (st.armed) return `<b>${esc(st.armed)}</b> escolhido: toque nas sílabas para colocar. Toque de novo no ${esc(st.armed)} para parar.`;
-    return 'Puxe um acorde para cima até a sílaba, ou toque nele e depois nas sílabas.';
+    return innerWidth <= 560 ? 'Puxe até a sílaba, ou toque no acorde e nela.' : 'Puxe um acorde para cima até a sílaba, ou toque nele e depois nas sílabas.';
   }
   function renderPalette() {
     const key = st.song.key, kc = keyChords(key), used = usedChords(), f = flatsFor(key);
     let h = `<p class="cc-status" id="cc-status">${palStatus()}</p>`;
-    if (kc.main.length) h += `<div class="cc-row"><span class="cc-label">Do tom ${esc(key)}</span><div class="cc-chips">${kc.main.map(([c, d]) => chip(c, d)).join('')}</div></div>
-      <div class="cc-row"><span class="cc-label">Também comuns</span><div class="cc-chips">${kc.more.map(([c, d]) => chip(c, d)).join('')}</div></div>`;
+    const small = innerWidth <= 560;   // no celular, "Também comuns" e "Nesta música" dividem uma fileira
+    if (kc.main.length) h += `<div class="cc-row"><span class="cc-label">Do tom ${esc(key)}</span><div class="cc-chips">${kc.main.map(([c, d]) => chip(c, d)).join('')}</div></div>`;
+    const more = kc.more.map(([c, d]) => chip(c, d)).join('');
+    if (more && !small) h += `<div class="cc-row"><span class="cc-label">Também comuns</span><div class="cc-chips">${more}</div></div>`;
     const extra = used.filter(c => !kc.main.some(x => x[0] === c) && !kc.more.some(x => x[0] === c));
-    h += `<div class="cc-row"><span class="cc-label">Nesta música · outros</span><div class="cc-chips">${extra.map(c => chip(c, '')).join('')}<button type="button" class="cc-pc tool" data-act="builder" aria-expanded="${builderOpen}"><b>${builderOpen ? 'Fechar' : 'Montar acorde'}</b></button></div></div>`;
+    h += `<div class="cc-row"><span class="cc-label">Nesta música · outros</span><div class="cc-chips">${extra.map(c => chip(c, '')).join('')}<button type="button" class="cc-pc tool" data-act="builder" aria-expanded="${builderOpen}"><b>${builderOpen ? 'Fechar' : 'Montar acorde'}</b></button>${small ? more : ''}</div></div>`;
     if (builderOpen) {
       const res = buildRes();
       h += `<div class="cc-builder"><span class="cc-label">Nota</span><div class="cc-bgrid">${[...Array(12)].map((_, i) => { const n = note(i, f); return `<button type="button" class="cc-bb" data-broot="${n}" aria-pressed="${bld.root === n}">${n}</button>`; }).join('')}</div>
@@ -6575,8 +6625,8 @@ const CC = (() => {
         <span class="cc-label">Baixo (inversão)</span><div class="cc-bgrid"><button type="button" class="cc-bb" data-bbass="" aria-pressed="${!bld.bass}">sem</button>${[...Array(12)].map((_, i) => { const n = note(i, f); return `<button type="button" class="cc-bb" data-bbass="${n}" aria-pressed="${bld.bass === n}">/${n}</button>`; }).join('')}</div>
         <div class="cc-bres"><span class="big">${res ? esc(res) : '—'}</span>${res ? chip(res, 'puxe ou toque') : '<span class="hint">Escolha a nota.</span>'}</div></div>`;
     }
-    const pal = $('cc-pal'), keep = pal.scrollTop;
-    pal.innerHTML = h; pal.scrollTop = keep;
+    const pal = $('cc-pal'), keep = pal.scrollTop, side = [...pal.querySelectorAll('.cc-chips')].map(x => x.scrollLeft);
+    pal.innerHTML = h; pal.scrollTop = keep; pal.querySelectorAll('.cc-chips').forEach((x, i) => { x.scrollLeft = side[i] || 0; });
     document.body.style.setProperty('--cc-palh', $('cc-palette').offsetHeight + 'px');
   }
   function setStatus() { const el = $('cc-status'); if (el) el.innerHTML = palStatus(); document.querySelectorAll('#cc-pal .cc-pc[data-ch]').forEach(b => b.setAttribute('aria-pressed', String(st.armed === b.dataset.ch))); }
@@ -6772,7 +6822,7 @@ const CC = (() => {
   });
 
   /* ----- barra ----- */
-  function setMode(m) { st.mode = m; st.armed = null; st.replacing = null; closePop(); saveDraft(); render(); }
+  function setMode(m) { $('toast').hidden = true; st.mode = m; st.armed = null; st.replacing = null; closePop(); saveDraft(); render(); }
   function setView(on) { st.view = on; closePop(); render(); window.scrollTo(0, 0); }
   $('cc-m-lyr').addEventListener('click', () => { if (st.view) st.view = false; setMode('lyrics'); });
   $('cc-m-chd').addEventListener('click', () => { if (st.view) st.view = false; setMode('chords'); });
@@ -6786,10 +6836,12 @@ const CC = (() => {
     if (!song.sections.some(s => isInst(s) ? s.chords.length : s.text.trim())) { toast('A cifra está vazia. Escreva a letra ou coloque acordes antes de salvar.'); return; }
     const text = toChordPro(song), m = parseMeta(text), now = Date.now();
     let s = st.id ? songById(st.id) : null;
-    if (!s) { s = { id: 's' + now, created: now, archived: false }; db.songs.push(s); }
+    if (!s) s = newSong(now);
     Object.assign(s, { title: m.title.trim(), artist: m.artist.trim(), source: m.source, text, updated: now });
+    db.lists.forEach(l => l.items.forEach(it => { if (it.songId === s.id && Array.isArray(it.rot) && it.rot.length) it.rot = mapRot(it.rot, song); }));   // roteiro próprio de um culto
     save(); clearDraft(); st.dirty = false; st.id = s.id;
-    toast('Cifra salva.');
+    const rot = rotOfSong(s).map(nameKey), fora = rot.length ? song.sections.filter(x => !x.bare && !(song.names || []).some(n => n.id === x.id) && !rot.includes(nameKey(secName(x, song)))).map(x => secName(x, song)) : [];
+    toast(fora.length ? `Cifra salva. Falta pôr no roteiro: ${[...new Set(fora)].join(', ')}.` : 'Cifra salva.');
     go('cifra', { id: s.id });
   });
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (route.name === 'criar' && st.mode === 'chords' && !st.view) { document.querySelectorAll('#cc-doc .cc-ch').forEach(c => c.style.marginLeft = ''); fixOverlaps(); } }, 150); });

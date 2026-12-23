@@ -35,6 +35,22 @@ setTimeout(() => {
   t('e volta para o visual', E(`route.name === 'criar' && CC.st.song.title === 'Nova'`));
   E(`$('back-btn').click()`);
   t('voltar leva para a cifra', E(`route.name`) === 'cifra');
+  /* junção com a versão atual: dono, roteiro, partes nomeadas por comentário, papel */
+  E(`db.user.email = 'eu@x'; go('criar', { text: '{title: Dono}\\n{key: G}\\n{start_of_verse: 1ª Estrofe}\\n[G]a\\n{end_of_verse}' }); $('cc-save').click()`);
+  t('cifra nova guarda o dono', E(`songById(route.id).dono`) === 'eu@x');
+  const ROT = '{title: R}\\n{key: G}\\n{x_roteiro: Intro | 1ª Estrofe | Refrão | 2ª Estrofe | Refrão | Final}\\n{c: Intro: [G] [D]}\\n{start_of_verse: Estrofe 1}\\n[G]um\\n{end_of_verse}\\n{start_of_chorus: Refrão}\\n[C]coro\\n{end_of_chorus}\\n{start_of_verse: Estrofe 2}\\n[G]dois\\n{end_of_verse}';
+  t('cifra com roteiro abre no visual', E(`CC.visualOk('${ROT}')`));
+  E(`db.songs.push({ id: 'rx', title: 'R', artist: '', source: '', text: '${ROT}', archived: false, created: 1, updated: 1 }); db.lists.push({ id: 'lx', title: 'C', date: '', items: [{ id: 'i', songId: 'rx', shift: 0, note: '', rot: ['Refrão', '2ª Estrofe'] }], created: 1, updated: 1 }); go('criar', { id: 'rx' })`);
+  E(`CC.st.song.sections.find(s => s.type === 'refrao').label = 'Coro'; CC.st.song.sections.splice(1, 1); CC.st.song.sections.push({ id: 'pn', type: 'ponte', label: '', text: 'nova', chords: [] }); $('cc-save').click()`);
+  t('roteiro acompanha nome trocado e parte apagada', E(`rotOfSong(songById('rx')).join('|')`) === 'Intro|Coro|Estrofe 2|Coro|Final', E(`songById('rx').text`));
+  t('roteiro do culto também', E(`listById('lx').items[0].rot.join('|')`) === 'Coro|Estrofe 2');
+  t('avisa a parte nova fora do roteiro', E(`document.querySelector('.toast').textContent`).includes('Ponte'));
+  t('letra solta com roteiro vai para o texto', !E(`CC.visualOk('{title: X}\\n{x_roteiro: Refrão}\\n{start_of_chorus: Refrão}\\na\\n{end_of_chorus}\\nsolta')`));
+  const BIB = '{title: B}\\n{key: G}\\n{c: 1ª Estrofe}\\n[G]um\\n\\ndois\\n\\n{c: Refrão}\\n[C]coro\\n\\n{c: Refrão}';
+  t('partes por comentário viram partes com letra', E(`CC.visualOk('${BIB}') && CC.fromChordPro('${BIB}').sections.map(s => s.type + ':' + (s.text || '')).join('|')`) === 'estrofe:um\n\ndois|refrao:coro|intro:', E(`JSON.stringify(CC.fromChordPro('${BIB}').sections)`));
+  E(`go('criar', { id: 'rx' }); go('cifras')`);
+  E(`db.role = 'musico'; go('cifras'); $('fab').click()`);
+  t('músico não vê Criar cifra no +', E(`$('fab-create').hidden && $('fab-new').hidden && !$('fab-import').hidden`));
   console.log(`${ok} ok, ${bad} falharam`);
   process.exit(bad ? 1 : 0);
 }, 400);
