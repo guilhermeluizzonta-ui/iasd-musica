@@ -4,7 +4,7 @@ Atualizado em 14/10/2026 — versão v0.1.5 (+ melhorias de desempenho prontas n
 Papéis: **Editor** (cadastra e organiza) e **Músico** (usa). O que vale só para o Editor está marcado.
 
 ## Entrada e Início
-- Entrar / Criar conta (local, sem servidor). No cadastro: "Você louva com" (Banda, Orquestra, Coral, Louvor) e instrumento ou voz. Modo de teste.
+- **Pedir acesso** (uma vez por aparelho): nome, e-mail, "Você louva com" (Banda, Orquestra, Coral, Louvor) e instrumento ou voz. O líder recebe um e-mail e aprova na planilha, onde também define o papel. Depois de aprovado, abre sem internet. Sem senha. Ver `docs/ACESSO.md`.
 - Início: logo da IASD, "Jaraguá do Sul - Central", data, saudação, versículo do dia, visualizadas recentemente, próximo culto.
 
 ## Tour do app
@@ -63,4 +63,4 @@ Papéis: **Editor** (cadastra e organiza) e **Músico** (usa). O que vale só pa
 - Botão voltar inteligente, compartilhar, tela acesa, tela cheia imersiva, ícone e nome "IASD Música".
 
 ## Ainda não (planejado)
-- Importar foto/PDF de partitura (OMR); sincronizar e publicar no Drive; acervo de cifras; publicar os slides na pasta Slides do Drive; grade do maestro e partes com transposição; letra na pauta; login com servidor (fase 2).
+- Importar foto/PDF de partitura (OMR); sincronizar e publicar no Drive; acervo de cifras; publicar os slides na pasta Slides do Drive; grade do maestro e partes com transposição; letra na pauta.

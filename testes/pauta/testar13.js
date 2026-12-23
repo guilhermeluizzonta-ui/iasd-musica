@@ -41,7 +41,7 @@ chk('cancelar a ficha volta ao app', p.nav.length > 0);
 // 4) App: lista da pasta mostra a partitura escrita (ficha e lista do app: design aprovado em 14/10)
 const a = abrir('index.html', 'https://app.local/index.html', ls);
 const ev = s => a.w.eval(s);
-ev("db.folders.push({ id: 'f1', name: 'Exercícios', parentId: null, created: 1 }); db.user = db.user || { name: 'Teste' }; db.role = 'editor'; save(); syncPautas(); enterApp(); openFolder('f1');");
+ev("db.folders.push({ id: 'f1', name: 'Exercícios', parentId: null, created: 1 }); db.user = db.user || { name: 'Teste' }; db.acesso = { estado: 'aprovado', em: Date.now() }; db.role = 'editor'; save(); syncPautas(); enterApp(); openFolder('f1');");
 const lista = a.d.getElementById('pdf-list').innerHTML;
 chk('Partituras › pasta mostra a partitura escrita', /data-pz-edit="[^"]+"/.test(lista) && lista.includes('Exercício 1') && !lista.includes('Antiga') && lista.includes('editável'));
 ev("openFolder(null)");

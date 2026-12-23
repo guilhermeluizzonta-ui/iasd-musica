@@ -7,10 +7,11 @@ let ok = 0, tot = 0; const chk = (n, c, info) => { tot++; if (c) ok++; console.l
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--autoplay-policy=no-user-gesture-required'] });
   const pg = await b.newPage({ viewport: { width: 900, height: 1000 } });
+  await pg.route('https://script.google.com/**', r => r.abort());   // sem falar com o script de verdade
   const errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.goto(URL + '/index.html'); await pg.waitForTimeout(300);
   await pg.evaluate(() => { localStorage.clear(); }); await pg.reload(); await pg.waitForTimeout(300);
-  await pg.evaluate(() => { db.user = { name: 'Teste' }; db.role = 'editor'; db.tourDone = Date.now(); save(); enterApp(); });   // sem o tour (ele começa sozinho no 1º acesso)
+  await pg.evaluate(() => { db.user = { name: 'Teste' }; db.acesso = { estado: 'aprovado', em: Date.now() }; db.role = 'editor'; db.tourDone = Date.now(); save(); enterApp(); });   // sem o tour (ele começa sozinho no 1º acesso)
   const sid = await pg.evaluate(() => activeSongs().find(s => songParts(s.text).length >= 2).id);
 
   // 1) Devocional

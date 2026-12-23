@@ -9,7 +9,7 @@ function abrir(ls) {
   const dom = new JSDOM(html, { runScripts: 'dangerously', url: 'https://app.local/index.html', virtualConsole: vc, beforeParse(w) { for (const [k, v] of Object.entries(ls)) w.localStorage.setItem(k, v); w.matchMedia = () => ({ matches: false, addEventListener() {} }); } });
   return { w: dom.window, d: dom.window.document, erros, ev: s => dom.window.eval(s) };
 }
-const base = instr => JSON.stringify({ user: { name: 'T' }, prefs: { mode: 'claro', instrumento: instr } });
+const base = instr => JSON.stringify({ user: { name: 'T' }, acesso: { estado: 'aprovado', em: Date.now() }, prefs: { mode: 'claro', instrumento: instr } });
 // música em A com acordes A D E F#m
 let a = abrir({ 'repertorio.v1': base('piano') });
 a.ev(`db.songs.push({ id: 'sx', title: 'Teste Capo', artist: 'X', text: '{title: Teste Capo}\\n{key: A}\\n[A]Santo, [D]santo, [E]santo [F#m]é', created: 1 }); save(); go('cifra', { id: 'sx' });`);

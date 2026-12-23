@@ -10,10 +10,11 @@ const mus = (id, linhas, extra) => Object.assign({ id, titulo: 'Teste ' + id, au
 const paginas = (buf) => (buf.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length;
 (async () => {
   const b = await chromium.launch(); const pg = await (await b.newContext({ viewport: { width: 1024, height: 700 } })).newPage();
+  await pg.route('https://script.google.com/**', r => r.abort());   // sem falar com o script de verdade
   const erros = []; pg.on('pageerror', e => erros.push(e.message));
   const prep = async (role, ms, prefs) => {
     await pg.goto('http://localhost:8765/index.html'); await pg.waitForTimeout(300);
-    await pg.evaluate(([role, ms, prefs]) => { const d = JSON.parse(localStorage.getItem('repertorio.v1') || '{}'); d.role = role; d.user = { name: 'T', email: 't@t.t' }; d.tourDone = 1; d.prefs = Object.assign({}, d.prefs, prefs);
+    await pg.evaluate(([role, ms, prefs]) => { const d = JSON.parse(localStorage.getItem('repertorio.v1') || '{}'); d.role = role; d.user = { name: 'T', email: 't@t.t' }; d.acesso = { estado: 'aprovado', em: Date.now() }; d.tourDone = 1; d.prefs = Object.assign({}, d.prefs, prefs);
       localStorage.setItem('repertorio.v1', JSON.stringify(d)); localStorage.setItem('pauta-mao-livre.v2', JSON.stringify({ musicas: ms, atual: ms[0] && ms[0].id, guiaNaoMostrar: true })); }, [role, ms, prefs || {}]);
   };
   const abrir = async (q) => { await pg.goto('http://localhost:8765/pauta.html?app=1' + q); await pg.waitForTimeout(700); };

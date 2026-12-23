@@ -12,13 +12,14 @@ const frame = 'new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)))';
     Storage.prototype.setItem = function (k, v) { const t = performance.now(); set.call(this, k, v); window.__saves.n++; window.__saves.ms += performance.now() - t; window.__saves.kb = Math.max(window.__saves.kb, Math.round(v.length / 1024)); };
   });
   const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
+  await pg.route('https://script.google.com/**', r => r.abort());   // sem falar com o script de verdade
   const cdp = await ctx.newCDPSession(pg);
   await cdp.send('Performance.enable');
   const heap = async () => { const m = (await cdp.send('Performance.getMetrics')).metrics; return Math.round(m.find(x => x.name === 'JSHeapUsedSize').value / 1048576); };
   // 1) monta um repertório grande: 300 cifras, 60 partituras, 20 listas
   await pg.goto('http://localhost:8765/index.html'); await pg.waitForTimeout(500);
   await pg.evaluate(() => {
-    db.user = db.user || { name: 'Teste' }; db.role = 'editor';
+    db.user = db.user || { name: 'Teste' }; db.acesso = { estado: 'aprovado', em: Date.now() }; db.role = 'editor';
     const base = SEED[0].text;
     for (let i = 0; i < 300; i++) db.songs.push({ id: 'p' + i, title: 'Música de teste ' + i, artist: 'Artista ' + (i % 30), text: base.replace(/^\{title:[^}]*\}/m, `{title: Música de teste ${i}}`), created: Date.now() - i });
     for (let i = 0; i < 60; i++) db.scores.push({ id: 'sc' + i, title: 'Partitura ' + i, file: 'x.pdf', size: 1, pages: 4, album: 'A', folderId: null, local: false, added: i });

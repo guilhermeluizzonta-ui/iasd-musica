@@ -5,7 +5,7 @@ Google Apps Script (`drive/biblioteca.gs`). O script roda com a conta do Guilher
 
 - as pastas **não precisam ser públicas**;
 - o script só entrega arquivos que estão dentro dessas duas pastas;
-- só lê: não cria, não muda e não apaga nada no Drive.
+- nessas pastas só lê: não cria, não muda e não apaga nada. Fora delas, só grava a planilha de aparelhos (`docs/ACESSO.md`).
 
 ## Publicar o script (uma vez)
 1. Abra <https://script.google.com>, toque em **Novo projeto** e dê o nome **IASD Música - Biblioteca**.

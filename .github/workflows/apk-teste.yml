@@ -1,9 +1,9 @@
 name: APK de teste
 
-# Compila o APK de um ramo de versão (v0*) só para testar: fica na aba Actions, não publica em Releases.
+# Compila o APK de um ramo de versão (v0*) ou de trabalho (claude/) só para testar: fica na aba Actions, não publica em Releases.
 on:
   push:
-    branches: ['v0*']
+    branches: ['v0*', 'claude/**']
 
 permissions:
   contents: read

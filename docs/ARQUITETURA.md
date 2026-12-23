@@ -27,7 +27,7 @@ Navegação interna por `go(nome, params)`; cada tela é uma `<section class="vi
 
 | Rota | Tela |
 |---|---|
-| `login`, `signup` | Entrar e cadastro (local, sem servidor; "Modo de teste"). |
+| `login`, `signup` | Situação do acesso (verificando, aguardando, bloqueado) e Pedir acesso. Ver `docs/ACESSO.md`. |
 | `inicio` | Início: logo, versículo do dia, visualizadas recentemente, próximo culto. |
 | `cifras`, `cifra`, `editor`, `favoritas`, `lixeira` | Repertório de cifras, cifra aberta, editor (texto/ChordPro), favoritas, lixeira. |
 | `letras`, `letra` | Letras (saem da própria cifra, sem os acordes). |
@@ -47,6 +47,7 @@ Navegação interna por `go(nome, params)`; cada tela é uma `<section class="vi
 | `localStorage['repertorio.bib.cifras' / '.partituras']` | Última lista da biblioteca do Drive (árvore de pastas e arquivos), para funcionar sem internet. |
 | `db.bibUrl`, `db.libPartAt` | Endereço do script da biblioteca (se o editor pôs um diferente do padrão) e quando as partituras vieram do Drive (depois disso a lista fixa `CATALOG` deixa de valer). |
 | `db.slidePrefs`, `lista.slides` | Última escolha dos slides (padrão) e a escolha guardada na lista (editor). |
+| `db.acesso` | Última resposta da planilha de aparelhos (`estado`, `em`). O papel fica em `db.role`. |
 | `db.tourDone` | Data em que a pessoa terminou o tour (sem ela, o tour começa sozinho ao entrar). |
 | Outras chaves pequenas | Dicas já vistas, "só caneta", pedido de abertura da pauta e volta para a pasta. |
 
@@ -71,7 +72,7 @@ Navegação interna por `go(nome, params)`; cada tela é uma `<section class="vi
 ## Integração nativa (APK)
 - Botão voltar do Android: fecha o que estiver aberto antes de voltar de tela; no Início, sai.
 - Compartilhar (cifra em ChordPro), tela acesa, tela cheia imersiva.
-- Plugins: `@capacitor/app`, `filesystem`, `share`, `keep-awake`; próprios: `Immersive` e `WhatsApp` (`shareFile({ path, mime, text, phone })`: ACTION_SEND com `setPackage` do WhatsApp/Business pelo FileProvider; `phone` vira o extra `jid`; sem WhatsApp → erro `SEM_WHATSAPP`). O manifesto declara `<queries>` dos pacotes do WhatsApp.
+- Plugins: `@capacitor/app`, `filesystem`, `share`, `keep-awake`; próprios: `Aparelho` (código do aparelho para a liberação), `Immersive` e `WhatsApp` (`shareFile({ path, mime, text, phone })`: ACTION_SEND com `setPackage` do WhatsApp/Business pelo FileProvider; `phone` vira o extra `jid`; sem WhatsApp → erro `SEM_WHATSAPP`). O manifesto declara `<queries>` dos pacotes do WhatsApp.
 - Testes: `testes/whatsapp` (plugins nativos falsos), `testes/pauta-musico` (músico só vê a pauta).
 
 ## Testes

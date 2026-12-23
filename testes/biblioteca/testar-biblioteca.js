@@ -46,12 +46,13 @@ const arvPart = () => ({ id: 'raizP', nome: 'Partituras', arquivos: [], pastas: 
   { id: 'qAdo', nome: 'Adoradores', arquivos: [], pastas: [
     { id: 'qA9', nome: 'Adoradores 9', pastas: [], arquivos: [{ id: 'pdfNovo', nome: 'CANÇÃO NOVA DE TESTE.pdf', tam: 1683, mod: 2000, tipo: 'application/pdf' }]
       .concat(extraPdf ? [{ id: 'pdfExtra', nome: 'Mais Uma.pdf', tam: 1683, mod: 2000, tipo: 'application/pdf' }] : []) }] }] });
-const pedidos = [];
+const pedidos = []; let papelFalso = 'editor';
 async function falso(route) {
   const u = new URL(route.request().url()), p = Object.fromEntries(u.searchParams);
   pedidos.push(p);
   const json = (o) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(o) });
   if (p.chave !== 'iasd-jgs-central-musica') return json({ erro: 'chave' });
+  if (p.acao === 'entrar') return json({ ok: true, estado: 'aprovado', papel: papelFalso, nome: 'Teste', email: 'teste@iasd.org', grupos: 'Banda', inst: 'violão' });
   if (p.acao === 'ping') return json({ ok: true, raizes: ['cifras', 'partituras'] });
   if (p.acao === 'lista') return json({ raiz: p.raiz, gerado: new Date().toISOString(), arvore: p.raiz === 'cifras' ? arvCifras(modF2) : arvPart() });
   if (p.acao === 'arquivo') {
@@ -64,11 +65,10 @@ async function falso(route) {
 }
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: W, height: H } });
-  await ctx.route(URL_SCRIPT + '**', falso);
+  await ctx.route('https://script.google.com/**', falso);
   const pg = await ctx.newPage(); const erros = []; pg.on('pageerror', e => erros.push(e.message));
   const foto = async (n) => { if (SHOTS) await pg.screenshot({ path: path.join(SHOTS, `${tela}-${n}.png`) }); };
   await pg.goto('http://localhost:8765/index.html'); await pg.waitForTimeout(400);
-  await pg.fill('#l-email', 'teste@iasd.org'); await pg.fill('#l-pass', '12345678'); await pg.click('#f-login button[type=submit]');
   await pg.waitForTimeout(800); await pg.evaluate('tour.on && tourEnd(false)'); await pg.waitForTimeout(300);
 
   // sem endereço: a biblioteca avisa (só quando o app não tem um endereço padrão)
@@ -180,7 +180,7 @@ async function falso(route) {
   await pg.click('#dl-go'); await pg.waitForTimeout(1500);
   conf(await pg.evaluate("db.scores.find(x => x.catId === 'pdfNovo').local"), 'baixa o PDF pelo script (pasta não precisa ser pública)');
   await foto('10-pdf');
-  await pg.evaluate("db.role = 'musico'; save(); applyRole(); go('cifras')"); await pg.waitForTimeout(200);
+  papelFalso = 'musico'; await pg.evaluate("db.role = 'musico'; save(); applyRole(); go('cifras')"); await pg.waitForTimeout(200);
   conf(await pg.isVisible('#fab') && !(await pg.evaluate("$('fab-new').hidden === false")), 'músico: tem o + em Cifras só com Importar');
   await pg.evaluate("go('config')"); await pg.waitForTimeout(150);
   conf(!(await pg.isVisible('#cfg-bib-box')), 'músico não vê o endereço da biblioteca');

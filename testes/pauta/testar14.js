@@ -17,7 +17,7 @@ function abrir(arq, url, ls, escuroSistema) {
   return { w: dom.window, d: dom.window.document, erros };
 }
 const mus = JSON.stringify({ musicas: [{ id: 'm', titulo: 'Teste', clave: 'sol', tom: 'C', compasso: { num: 4, den: 4 }, unidade: { tipo: 'seminima' }, linhas: [{ pautas: ['sol'] }], itens: [], anot: [{ id: 'a1', tipo: 'texto', x: 50, dy: 5, texto: 'oi', cor: '#1565C0', l: 0 }] }], atual: 'm', guiaNaoMostrar: true });
-const app = prefs => JSON.stringify({ user: { name: 'T' }, prefs });
+const app = prefs => JSON.stringify({ user: { name: 'T' }, acesso: { estado: 'aprovado', em: Date.now() }, prefs });
 const v = (p, k) => p.d.documentElement.style.getPropertyValue(k);
 let p = abrir('pauta.html', 'https://app.local/pauta.html?app=1', { 'pauta-mao-livre.v2': mus, 'repertorio.v1': app({ mode: 'escuro', folha: 'palco', accent: 'azul' }) });
 chk('app escuro + folha Palco: folha preta, notas âmbar', v(p, '--papel') === '#000000' && v(p, '--tinta') === '#FFD54A' && p.d.documentElement.dataset.theme === 'dark', v(p, '--papel') + ' ' + v(p, '--tinta'));

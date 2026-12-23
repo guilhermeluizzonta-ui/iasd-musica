@@ -12,4 +12,5 @@ App de cifras e partituras do Ministério da Música da IASD Jaraguá do Sul - C
 - `docs/FUNCIONALIDADES.md`: o que o app faz, por área.
 - `docs/ARQUITETURA.md`: como o app é feito (arquivos, telas, dados, temas, testes, como publicar).
 - `docs/PERFORMANCE.md`: medições de desempenho e próximas melhorias.
+- `docs/ACESSO.md`: liberação por aparelho aprovado na planilha.
 - `docs/pauta-mao-livre.md`: editor de partitura à mão.

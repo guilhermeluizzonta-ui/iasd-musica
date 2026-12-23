@@ -41,11 +41,12 @@ const TEXTO = `{title: Canção de Teste}
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined });
   const ctx = await b.newContext({ viewport: { width: 1000, height: 1100 }, acceptDownloads: true });
   const pg = await ctx.newPage();
+  await pg.route('https://script.google.com/**', r => r.abort());   // sem falar com o script de verdade
   const errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.goto(URL + '/index.html'); await pg.waitForTimeout(300);
   await pg.evaluate(() => localStorage.clear()); await pg.reload(); await pg.waitForTimeout(300);
   const ids = await pg.evaluate((T) => {
-    db.user = { name: 'Teste' }; db.role = 'editor'; db.tourDone = Date.now();
+    db.user = { name: 'Teste' }; db.acesso = { estado: 'aprovado', em: Date.now() }; db.role = 'editor'; db.tourDone = Date.now();
     const now = Date.now();
     db.songs.push({ id: 'st', title: 'Canção de Teste', artist: 'Ministério da Música', text: T, source: '', archived: false, created: now, updated: now });
     db.songs.push({ id: 'so', title: 'Só Acordes', artist: '', text: '{title: Só Acordes}\n{key: D}\n{c: Intro: [D] [A] [G]}\n[D] [A] [Bm] [G]', source: '', archived: false, created: now, updated: now });

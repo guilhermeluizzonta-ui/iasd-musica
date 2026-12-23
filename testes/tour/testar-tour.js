@@ -9,9 +9,11 @@ const conf = (cond, nome) => { if (cond) { ok++; console.log('OK   ', nome); } e
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined }); const pg = await (await b.newContext({ viewport: { width: W, height: H } })).newPage();
   const erros = []; pg.on('pageerror', e => erros.push(e.message));
+  await pg.route('https://script.google.com/**', r => {   // script falso: aparelho já aprovado na planilha
+    const acao = new URL(r.request().url()).searchParams.get('acao');
+    r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(acao === 'entrar' ? { ok: true, estado: 'aprovado', papel, nome: 'Teste', email: 'teste@iasd.org', grupos: 'Banda', inst: 'violão' } : { erro: 'acao' }) });
+  });
   await pg.goto('http://localhost:8765/index.html'); await pg.waitForTimeout(400);
-  if (papel === 'musico') await pg.click('[data-login-role="musico"]');
-  await pg.fill('#l-email', 'teste@iasd.org'); await pg.fill('#l-pass', '12345678'); await pg.click('#f-login button[type=submit]');
   await pg.waitForTimeout(1200);
   conf(await pg.evaluate('tour.on && tour.mandatory'), 'primeiro acesso: o tour começa sozinho e é obrigatório');
   conf(await pg.evaluate("document.getElementById('tour-skip').hidden"), 'primeiro acesso: sem "Sair do tour"');

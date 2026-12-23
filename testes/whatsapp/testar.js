@@ -29,9 +29,10 @@ async function rodar(semZap) {
     Object.defineProperty(window, 'Capacitor', { get: () => falso, set: () => {}, configurable: true });
   }, semZap);
   const pg = await ctx.newPage(); const erros = []; pg.on('pageerror', e => { if (!/read only property 'isNativePlatform'/.test(e.message)) erros.push(e.message); });
+  await pg.route('https://script.google.com/**', r => r.abort());   // sem falar com o script de verdade
   await pg.goto('http://localhost:8765/index.html'); await pg.waitForTimeout(400);
   await pg.evaluate((letra) => {
-    db.user = { name: 'T', email: 't@t.t' }; db.role = 'editor'; db.tourDone = 1;
+    db.user = { name: 'T', email: 't@t.t' }; db.acesso = { estado: 'aprovado', em: Date.now() }; db.role = 'editor'; db.tourDone = 1;
     db.songs.push({ id: 'w1', title: 'Canção de Teste', artist: 'Ministério da Música', text: letra, source: '', archived: false, created: 1, updated: 1 });
     db.lists = [{ id: 'lw', title: 'Culto de teste', date: '2026-10-17', time: '', leader: '', note: '', devo: { on: false }, created: 1, updated: 1, items: [{ id: 'i1', songId: 'w1', shift: 0, note: '' }] }];
     save(); enterApp(); if (tour.on) tourEnd(true);
