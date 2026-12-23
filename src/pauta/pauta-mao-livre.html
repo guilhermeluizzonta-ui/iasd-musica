@@ -145,6 +145,8 @@ body.so-ver .seg, body.so-ver #bMusica { display: none !important; }
 .menu-clave { position: fixed; z-index: 45; background: var(--barra); border: 1px solid var(--borda); border-radius: 12px; box-shadow: 0 8px 28px var(--sombra); padding: 10px; width: min(260px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 8px; }
 .menu-clave p { margin: 0; font-size: 13px; font-weight: 600; color: var(--suave); }
 .menu-ops { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.menu-ops button { min-height: 42px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 10px; background: var(--barra); white-space: nowrap; }
+.menu-ops button[aria-pressed="true"] { background: var(--acento-fundo); border-color: var(--acento); color: var(--acento-tx); }
 .menu-form { grid-template-columns: 1fr 1fr; }
 .menu-form button[data-f="mh"] { grid-column: 1 / -1; }
 .menu-clave .menu-aviso { color: var(--erro); font-weight: 400; }
@@ -318,9 +320,17 @@ button:disabled { opacity: 0.45; cursor: default; }
 }
 .erro-campo { margin: -6px 0 0; font-size: 13px; color: var(--erro); }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
-.chips label { display: flex; align-items: center; gap: 6px; border: 1px solid var(--borda); border-radius: 999px; padding: 8px 14px; cursor: pointer; font-weight: 600; font-size: 14px; }
-.chips input { accent-color: var(--acento); margin: 0; }
-.claves-ficha { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+#fsForm > .chips, .chips-clave { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.chips label { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; border: 1px solid var(--borda); border-radius: 10px; padding: 0 10px; cursor: pointer; font-weight: 600; font-size: 14px; white-space: nowrap; background: var(--barra); transition: background .12s, border-color .12s; }
+.chips label:hover { border-color: var(--suave); }
+.chips input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; opacity: 0; margin: 0; padding: 0; border: 0; cursor: pointer; }   /* o rádio some: o chip inteiro é o botão */
+.chips label:has(input:focus-visible) { outline: 2px solid var(--acento); outline-offset: 2px; }
+.gl { display: inline-flex; height: 26px; width: 18px; justify-content: center; }
+.gl svg { height: 100%; width: auto; fill: currentColor; overflow: visible; }
+.chips-clave label { padding: 0 8px; }
+/* tamanhos óticos: a clave de Sol é alta e fina, a de Fá é baixa e larga */
+.gl[data-gl=claveSol] { height: 32px; margin: -5px 0; } .gl[data-gl=claveFa] { height: 19px; } .gl[data-gl=claveDo] { height: 22px; }
+.claves-ficha { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 12px; }
 .claves-ficha .campo { margin: 0; }
 .chips label:has(input:checked) { border-color: var(--acento); background: var(--acento-fundo); color: var(--acento-tx); }
 .linha2 { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; }
@@ -564,9 +574,9 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
 <div id="menuClave" class="menu-clave" role="dialog" aria-labelledby="menuClaveTit" hidden>
   <p id="menuClaveTit">Clave desta pauta</p>
   <div class="menu-ops">
-    <button type="button" data-c="sol">Sol</button>
-    <button type="button" data-c="fa">Fá</button>
-    <button type="button" data-c="do">Dó</button>
+    <button type="button" data-c="sol"><span class="gl" data-gl="claveSol" aria-hidden="true"></span>Sol</button>
+    <button type="button" data-c="fa"><span class="gl" data-gl="claveFa" aria-hidden="true"></span>Fá</button>
+    <button type="button" data-c="do"><span class="gl" data-gl="claveDo" aria-hidden="true"></span>Dó</button>
   </div>
   <p id="menuFormTit">Formação da linha</p>
   <div class="menu-ops menu-form">
@@ -603,8 +613,8 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
         <label><input type="radio" name="fForm" value="mh"> Melodia + Harmonia</label>
       </div>
       <div class="claves-ficha">
-        <label class="campo" id="fClaveRot0"><span id="fClaveTx0">Clave da melodia</span> <select id="fClave0"><option value="sol">Sol</option><option value="fa">Fá</option><option value="do">Dó</option></select></label>
-        <label class="campo" id="fClaveRot1"><span>Clave da harmonia</span> <select id="fClave1"><option value="sol">Sol</option><option value="fa">Fá</option><option value="do">Dó</option></select></label>
+        <div class="campo" id="fClaveRot0" role="radiogroup" aria-labelledby="fClaveTx0"><span id="fClaveTx0">Clave da melodia</span><div class="chips chips-clave"><label><input type="radio" name="fClave0" value="sol"><span class="gl" data-gl="claveSol" aria-hidden="true"></span>Sol</label><label><input type="radio" name="fClave0" value="fa"><span class="gl" data-gl="claveFa" aria-hidden="true"></span>Fá</label><label><input type="radio" name="fClave0" value="do"><span class="gl" data-gl="claveDo" aria-hidden="true"></span>Dó</label></div></div>
+        <div class="campo" id="fClaveRot1" role="radiogroup" aria-labelledby="fClaveTx1"><span id="fClaveTx1">Clave da harmonia</span><div class="chips chips-clave"><label><input type="radio" name="fClave1" value="sol"><span class="gl" data-gl="claveSol" aria-hidden="true"></span>Sol</label><label><input type="radio" name="fClave1" value="fa"><span class="gl" data-gl="claveFa" aria-hidden="true"></span>Fá</label><label><input type="radio" name="fClave1" value="do"><span class="gl" data-gl="claveDo" aria-hidden="true"></span>Dó</label></div></div>
       </div>
     </fieldset>
     <p class="sub" id="fFormDica" hidden>Para mudar a clave de uma linha, toque na clave no começo dela.</p>
@@ -2945,6 +2955,13 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
   $('anTraco').onclick = () => { anotTipo = 'traco'; $('anTraco').setAttribute('aria-pressed', true); $('anTexto').setAttribute('aria-pressed', false); };
   $('anTexto').onclick = () => { anotTipo = 'texto'; $('anTraco').setAttribute('aria-pressed', false); $('anTexto').setAttribute('aria-pressed', true); avisar('Toque onde quer escrever o texto.'); };
 
+  // Desenho da clave (da fonte) dentro dos botões de escolha
+  function iconeGlifo(g) {
+    const G = GL[g]; if (!G) return '';
+    const [x0, y0, x1, y1] = G.b, m = 30;
+    return `<svg viewBox="${x0 - m} ${-y1 - m} ${x1 - x0 + 2 * m} ${y1 - y0 + 2 * m}"><path transform="scale(1,-1)" d="${G.d}"/></svg>`;
+  }
+  document.querySelectorAll('[data-gl]').forEach(e => { e.innerHTML = iconeGlifo(e.dataset.gl); });
   // ---------- Clave de cada linha ----------
   const menuClave = $('menuClave');
   let menuLinha = null, confirmaClave = null;
@@ -3090,11 +3107,13 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
     setTimeout(() => $('fTitulo').focus(), 30);
   }
   // Ficha: a formação escolhe quantas pautas; cada pauta tem a sua clave (padrão: melodia em Sol, harmonia em Fá)
+  const marcarClave = (i, v) => { const r = document.querySelector(`input[name="fClave${i}"][value="${v}"]`); if (r) r.checked = true; };
+  const claveMarcada = i => (document.querySelector(`input[name="fClave${i}"]:checked`) || {}).value || (i ? 'fa' : 'sol');
   function clavesDaFicha(padrao) {
     const f = (document.querySelector('input[name="fForm"]:checked') || {}).value || 'melodia';
     $('fClaveTx0').textContent = f === 'harmonia' ? 'Clave da harmonia' : 'Clave da melodia';
     $('fClaveRot1').hidden = f !== 'mh';
-    if (padrao) { $('fClave0').value = f === 'harmonia' ? 'fa' : 'sol'; $('fClave1').value = 'fa'; }
+    if (padrao) { marcarClave(0, f === 'harmonia' ? 'fa' : 'sol'); marcarClave(1, 'fa'); }
   }
   document.querySelectorAll('input[name="fForm"]').forEach(r => r.addEventListener('change', () => clavesDaFicha(true)));
   function fecharFicha() { if (DO_APP && !M()) { voltarAoApp(); return; } if (obrigatoria()) return; janFicha.hidden = true; }
@@ -3113,7 +3132,7 @@ body:has(.tocador:not([hidden])) .mesa { padding-bottom: 190px; }
     if (modoFicha === 'editar' && M()) Object.assign(M(), dados);
     else {
       const f = document.querySelector('input[name="fForm"]:checked').value;
-      const pautas = f === 'mh' ? [$('fClave0').value, $('fClave1').value] : [$('fClave0').value];
+      const pautas = f === 'mh' ? [claveMarcada(0), claveMarcada(1)] : [claveMarcada(0)];
       const m = { id: novoId(), ...dados, clave: pautas[0], linhas: [Object.assign({ pautas }, f === 'mh' ? {} : { papel: f })], itens: [], anot: [] };
       if (PASTA_APP !== undefined) m.pasta = PASTA_APP; // pasta de Partituras onde foi criada
       banco.musicas.push(m); banco.atual = m.id; pilha = [];

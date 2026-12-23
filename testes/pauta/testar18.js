@@ -11,10 +11,11 @@ const abrir = banco => { const vc = new VirtualConsole(); const d = new JSDOM(ht
 let w = abrir({ musicas: [], guiaNaoMostrar: true }), d = w.document;
 const forms = [...d.querySelectorAll('input[name="fForm"]')].map(r => r.value).join(',');
 chk('ficha oferece Melodia, Harmonia, Melodia + Harmonia', forms === 'melodia,harmonia,mh', forms);
-chk('Melodia: uma clave, Sol por padrão', d.getElementById('fClaveRot1').hidden && d.getElementById('fClave0').value === 'sol');
+const cl = i => (d.querySelector(`input[name="fClave${i}"]:checked`) || {}).value;
+chk('Melodia: uma clave, Sol por padrão', d.getElementById('fClaveRot1').hidden && cl(0) === 'sol');
 const mh = d.querySelector('input[name="fForm"][value="mh"]'); mh.checked = true; mh.dispatchEvent(new w.Event('change'));
-chk('Melodia + Harmonia: duas claves, Sol e Fá por padrão', !d.getElementById('fClaveRot1').hidden && d.getElementById('fClave0').value === 'sol' && d.getElementById('fClave1').value === 'fa');
-d.getElementById('fClave1').value = 'sol';
+chk('Melodia + Harmonia: duas claves, Sol e Fá por padrão', !d.getElementById('fClaveRot1').hidden && cl(0) === 'sol' && cl(1) === 'fa');
+d.querySelector('input[name="fClave1"][value="sol"]').checked = true;
 d.getElementById('fTitulo').value = 'Hino com Sol nas duas mãos';
 d.getElementById('ficha').dispatchEvent(new w.Event('submit', { cancelable: true }));
 let t = w.__t;
